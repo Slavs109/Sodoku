@@ -115,7 +115,7 @@ label.setting{display:flex;justify-content:space-between;align-items:center;gap:
 <button id="erase"><svg><use href="#i-erase"/></svg>Erase</button>
 <button id="notes" aria-pressed="false"><svg><use href="#i-pencil"/></svg>Notes</button>
 <button id="autonotes"><svg><use href="#i-wand"/></svg>Fill notes</button>
-<button id="hint"><svg><use href="#i-bulb"/></svg>Hint<span class="badge" id="hint-count">3</span></button></div>
+<button id="hint"><svg><use href="#i-bulb"/></svg>Hint<span class="badge" id="hint-count">3</span></button></div><button class="btn primary" id="smart-complete" hidden style="width:100%;margin-top:8px">Auto-Complete</button>
 <div class="actions"><button class="btn primary" id="new">New puzzle</button><button class="btn" id="restart">Restart</button></div>
 </main>
 <div id="pause-screen" class="overlay"><div class="panel"><h2>Paused</h2><p id="pause-info"></p><button class="btn primary" id="resume" style="width:100%">Resume</button></div></div>
@@ -133,7 +133,7 @@ label.setting{display:flex;justify-content:space-between;align-items:center;gap:
 <label class="setting"><span>Show timer</span><input type="checkbox" class="switch" id="s-timer"></label>
 <label class="setting"><span>Highlight matching numbers</span><input type="checkbox" class="switch" id="s-highlight"></label>
 <label class="setting"><span>Smart notes<small>Placing a number removes it from notes in the same row, column and box</small></span><input type="checkbox" class="switch" id="s-autoclear"></label>
-<label class="setting"><span>Vibration</span><input type="checkbox" class="switch" id="s-haptics"></label>
+<label class="setting"><span>Smart Auto-Complete</span><input type="checkbox" class="switch" id="s-smartcomplete"></label><label class="setting"><span>Vibration</span><input type="checkbox" class="switch" id="s-haptics"></label>
 <button class="btn primary close">Done</button></div></div>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id);
@@ -141,7 +141,7 @@ const LEVELS=['easy','medium','hard','expert','master'],NAMES={easy:'Easy',mediu
 const DAILY_LEVELS=['hard','easy','easy','medium','medium','hard','expert']; // Sunday..Saturday
 function load(k,d){try{let v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let settings=Object.assign({theme:'system',font:'atkinson',limit:true,timer:true,highlight:true,autoclear:true,haptics:true},load('sudoku-settings',{}));
+let settings=Object.assign({theme:'system',font:'atkinson',limit:true,timer:true,highlight:true,autoclear:true,haptics:true,smartcomplete:true},load('sudoku-settings',{}));
 if(settings.theme==='dark')settings.theme='midnight';if(settings.theme==='light')settings.theme='porcelain';
 const THEMES=[['system','Match phone','#0d1a2e','#eef1f6'],['midnight','Midnight & Brass','#0d1a2e','#d9b26a'],['graphite','Graphite & Teal','#1f2328','#6fdccb'],['plum','Dusk Plum','#251d2e','#f4a9c6'],['porcelain','Porcelain & Cobalt','#ffffff','#1f5fd1'],['sage','Sage Garden','#fbfcf9','#2c7a49'],['contrast','High contrast','#000000','#ffd84d']];
 const FONTS=[['atkinson','Atkinson Hyperlegible','Atkinson'],['lexend','Lexend','Lexend'],['nunito','Nunito','Nunito'],['serif','Source Serif','SourceSerif'],['fraunces','Fraunces (classic)','Fraunces']];
@@ -202,6 +202,7 @@ function currentStreak(){let t=dayKey();return daily.last===t||daily.last===shif
 /* ---------- drawing ---------- */
 function buildBoard(){let board=$('board');for(let i=0;i<81;i++){let b=document.createElement('button');b.className='cell';b.onclick=()=>{if(paused||done||overlayOpen())return;selected=i;draw()};cells.push(b);board.append(b)}}
 function draw(){
+  $('smart-complete').hidden=!completionPlan();
   let sel=selected>=0?values[selected]:0,sr=selected/9|0,sc=selected%9;
   for(let i=0;i<81;i++){let b=cells[i],r=i/9|0,c=i%9,v=values[i];
     let related=selected>=0&&(r===sr||c===sc||(r/3|0)===(sr/3|0)&&(c/3|0)===(sc/3|0));
@@ -228,6 +229,25 @@ function celebrateUnits(i){ // shimmer any row, column or box that this placemen
   let origin=i,units=[rowOf(i),colOf(i),boxOf(i)].filter(u=>u.every(j=>values[j]===solution[j]));
   let seen=new Set;units.forEach(u=>u.forEach(j=>{if(seen.has(j))return;seen.add(j);let d=Math.abs((j/9|0)-(origin/9|0))+Math.abs(j%9-origin%9);animate(cells[j],'flash',d*45)}));
   if(units.length)buzz([8,40,8])}
+function completionPlan(){
+  if(!settings.smartcomplete||done||paused||!solution||solution.length!==81||values.some((v,i)=>v&&v!==solution[i]))return null;
+  const work=values.slice(),empty=work.filter(v=>!v).length,plan=[];
+  if(empty<1||empty>5)return null;
+  while(plan.length<empty){let found=false;
+    for(let i=0;i<81;i++){if(work[i])continue;const used=new Set([...rowOf(i),...colOf(i),...boxOf(i)].map(j=>work[j]));
+      const candidates=[1,2,3,4,5,6,7,8,9].filter(n=>!used.has(n));
+      if(candidates.length===1&&candidates[0]===solution[i]){work[i]=candidates[0];plan.push([i,work[i]]);found=true;break}}
+    if(!found)return null}
+  return plan;
+}
+$('smart-complete').onclick=()=>{
+  const plan=completionPlan();if(!plan||overlayOpen())return;
+  snapshot();notesMode=false;selected=-1;
+  // Apply atomically to keep saves and navigation consistent; stagger visual pops.
+  for(const [i,n] of plan){values[i]=n;pencils[i].clear();if(settings.autoclear)for(const p of peers(i))pencils[p].delete(n)}
+  draw();plan.forEach(([i],k)=>animate(cells[i],'pop',k*100));
+  checkWin();
+};
 function fireworks(){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const canvas=document.createElement('canvas');
@@ -249,7 +269,7 @@ function fireworks(){
   requestAnimationFrame(frame);
 }
 function checkWin(){if(!values.every((v,i)=>v===solution[i]))return false;
-  done=true;won=true;selected=-1;message('');let r=recordWin();fireworks();
+  done=true;won=true;selected=-1;message('');let r=recordWin();draw();fireworks();
   cells.forEach((b,i)=>animate(b,'wave',(Math.abs((i/9|0)-4)+Math.abs(i%9-4))*55));buzz([20,60,20,60,40]);
   $('win-title').textContent=gameMode==='daily'?'Daily solved':'Solved';$('win-time').textContent=fmt(seconds);$('win-detail').textContent=r.detail;
   $('win-record').hidden=!r.record;$('win-record').textContent=r.record||'';setTimeout(()=>{if(won)openOverlay('win-screen')},window.matchMedia('(prefers-reduced-motion: reduce)').matches?900:2500);return true}
@@ -286,7 +306,7 @@ function showStats(){let body=$('stats-body');body.replaceChildren();for(let k o
   for(let v of [NAMES[k],s.played,s.won,s.played?Math.round(100*s.won/s.played)+'%':'–',s.best?fmt(s.best):'–',s.streak]){let td=document.createElement('td');td.textContent=v;tr.append(td)}body.append(tr)}
   $('s-dstreak').textContent=currentStreak();$('s-dbest').textContent=daily.best;$('s-dtotal').textContent=Object.keys(daily.done).length;
   $('reset-stats').textContent='Reset stats';$('reset-stats').dataset.armed='';openOverlay('stats-screen')}
-function showSettings(){[...$('s-theme').children].forEach(b=>b.classList.toggle('on',b.dataset.v===settings.theme));[...$('s-font').children].forEach(b=>b.classList.toggle('on',b.dataset.v===settings.font));for(let k of ['limit','timer','highlight','autoclear','haptics'])$('s-'+k).checked=settings[k];openOverlay('settings-screen')}
+function showSettings(){[...$('s-theme').children].forEach(b=>b.classList.toggle('on',b.dataset.v===settings.theme));[...$('s-font').children].forEach(b=>b.classList.toggle('on',b.dataset.v===settings.font));for(let k of ['limit','timer','highlight','autoclear','haptics','smartcomplete'])$('s-'+k).checked=settings[k];openOverlay('settings-screen')}
 function applyTheme(){let t=settings.theme==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'porcelain':'midnight'):settings.theme;document.documentElement.dataset.theme=t;document.documentElement.dataset.font=settings.font}
 
 /* ---------- wiring ---------- */
@@ -305,7 +325,7 @@ document.querySelectorAll('.overlay .close').forEach(b=>b.onclick=closeOverlays)
 document.querySelectorAll('.overlay').forEach(o=>o.onclick=e=>{if(e.target===o&&o.id!=='pause-screen')closeOverlays()});
 for(let [v,name,bg,fg] of THEMES){let b=document.createElement('button');b.className='choice';b.dataset.v=v;b.innerHTML='<span class="sw"></span>';b.firstChild.style.cssText=v==='system'?'background:linear-gradient(135deg,'+bg+' 50%,'+fg+' 50%)':'background:'+bg+';color:'+fg;b.firstChild.textContent=v==='system'?'':'7';b.append(name);b.onclick=()=>{settings.theme=v;save('sudoku-settings',settings);applyTheme();showSettings()};$('s-theme').append(b)}
 for(let [v,name,fam] of FONTS){let b=document.createElement('button');b.className='choice';b.dataset.v=v;b.innerHTML='<span class="sample">123</span>';b.firstChild.style.fontFamily=fam;b.append(name);b.onclick=()=>{settings.font=v;save('sudoku-settings',settings);applyTheme();showSettings()};$('s-font').append(b)}
-for(let k of ['limit','timer','highlight','autoclear','haptics'])$('s-'+k).onchange=e=>{settings[k]=e.target.checked;save('sudoku-settings',settings);
+for(let k of ['limit','timer','highlight','autoclear','haptics','smartcomplete'])$('s-'+k).onchange=e=>{settings[k]=e.target.checked;save('sudoku-settings',settings);
   if(k==='limit'&&!settings.limit&&done&&!won){done=false;message('Mistake limit is off. Keep going.')}
   if(k==='limit'&&settings.limit&&!done&&mistakes>=3){done=true;message('Three mistakes. Undo the last move or start again.',true)}
   if(k==='haptics'&&settings.haptics)buzz(15);draw()};
