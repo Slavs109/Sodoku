@@ -1,5 +1,16 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.example.sudoku'; compileSdk 35
- defaultConfig { applicationId 'com.example.sudoku'; minSdk 24; targetSdk 35; versionCode 1; versionName '1.0' }
+ defaultConfig { applicationId 'com.example.sudoku'; minSdk 24; targetSdk 35; versionCode (System.getenv('SUDOKU_VERSION_CODE') ?: '1').toInteger(); versionName '1.0.' + (System.getenv('SUDOKU_VERSION_CODE') ?: '1') }
+ if (System.getenv('SUDOKU_KEYSTORE')) {
+  signingConfigs {
+   stable {
+    storeFile file(System.getenv('SUDOKU_KEYSTORE'))
+    storePassword System.getenv('SUDOKU_STORE_PASSWORD')
+    keyAlias System.getenv('SUDOKU_KEY_ALIAS')
+    keyPassword System.getenv('SUDOKU_KEY_PASSWORD')
+   }
+  }
+  buildTypes { debug { signingConfig signingConfigs.stable } }
+ }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
