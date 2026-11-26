@@ -23,7 +23,22 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build APK
-        run: gradle --no-daemon assembleDebug
+        env:
+          SUDOKU_VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_BASE64: ${{ secrets.SUDOKU_KEYSTORE_BASE64 }}
+          SUDOKU_STORE_PASSWORD: ${{ secrets.SUDOKU_STORE_PASSWORD }}
+          SUDOKU_KEY_ALIAS: ${{ secrets.SUDOKU_KEY_ALIAS }}
+          SUDOKU_KEY_PASSWORD: ${{ secrets.SUDOKU_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            umask 077
+            export SUDOKU_KEYSTORE="$RUNNER_TEMP/sudoku-signing.jks"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$SUDOKU_KEYSTORE"
+            trap 'rm -f "$SUDOKU_KEYSTORE"' EXIT
+          else
+            echo "::warning::Permanent signing key not configured. This APK may require uninstalling the previous version."
+          fi
+          gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v7
         with:
           name: Sudoku-Android-APK
