@@ -7,3 +7,8 @@ Asset,Path,Source,License,SHA256,Embedded copyright
 "Nunito","app/src/main/assets/fonts/nunito.woff2","https://github.com/google/fonts/blob/main/ofl/nunito/OFL.txt","SIL Open Font License 1.1","ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793","Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)"
 "Source Serif 4","app/src/main/assets/fonts/source-serif.woff2","https://github.com/google/fonts/blob/main/ofl/sourceserif4/OFL.txt","SIL Open Font License 1.1","382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a","© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’."
 "App icon and SVG UI","app/src/main/res and index.html","Existing project-native vector assets","No external asset changes","",""
+"Original chess piece sets, board colors and hub","app/src/main/assets/chess and arcade/hub.css","Project-authored SVG/CSS/Unicode","Original project assets","",""
+"Chess rules library","app/src/main/assets/chess/vendor.js","https://github.com/jhlywa/chess.js/tree/v1.4.0","BSD-2-Clause","c3f8e54b4e645a303f5e8a20a4c16fc96ae8418d8d529208e29daf8a86ea079f","Copyright (c) 2025, Jeff Hlywa"
+"Card faces, backs, table art","app/src/main/assets/arcade/cards","Original procedural CSS and text","Original project assets","",""
+"Grid puzzles","app/src/main/assets/arcade/puzzles","Original generated patterns and CSS","Original project assets","",""
+"Pinball illustration/table","app/src/main/assets/arcade/pinball","Original procedural Canvas graphics","Original project assets","",""

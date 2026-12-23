@@ -1,0 +1,111 @@
+appId: com.example.sudoku
+name: Offline arcade navigation, chess, cards, puzzles and pinball
+---
+- launchApp:
+    clearState: true
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "Viewing full screen|Pixel Launcher isn.t responding|Row .* empty"
+          timeout: 90000
+      - runFlow:
+          when:
+            visible: "Viewing full screen"
+          commands:
+            - tapOn: "Got it"
+            - assertNotVisible: "Viewing full screen"
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn.t responding"
+          commands:
+            - tapOn: "Wait"
+            - assertNotVisible: "Pixel Launcher isn.t responding"
+- extendedWaitUntil:
+    visible: "Row .* empty"
+    timeout: 90000
+- tapOn: "Open arcade"
+- assertVisible: "Mini Arcade"
+- takeScreenshot: arcade-menu
+- tapOn: "Play chess"
+- extendedWaitUntil:
+    visible: "e2 White pawn"
+    timeout: 30000
+- tapOn: "e2 White pawn"
+- tapOn: "e4 empty"
+- assertVisible: "e4 White pawn"
+- assertVisible: "Black to move"
+- takeScreenshot: arcade-chess
+- tapOn: "Back to arcade"
+- tapOn: "Play chess"
+- assertVisible: "e4 White pawn"
+- tapOn: "Undo move"
+- assertVisible: "e2 White pawn"
+- tapOn: "Back to arcade"
+- tapOn: "Play Blackjack"
+- extendedWaitUntil:
+    visible: "Deal cards"
+    timeout: 30000
+- tapOn: "Deal cards"
+- assertVisible: ".*Showing .*|.*Total .*"
+- runFlow:
+    when:
+      visible: "Your move"
+    commands:
+      - tapOn: "Stand"
+- assertVisible: "Your hand.*(Blackjack|Win|Push|Dealer wins|Dealer blackjack|Bust)"
+- takeScreenshot: arcade-blackjack
+- tapOn: "Back to arcade"
+- tapOn: "Play Texas Hold.em"
+- extendedWaitUntil:
+    visible: "Deal hand"
+    timeout: 30000
+- tapOn: "Deal hand"
+- assertVisible: "Pre-flop"
+- tapOn: "Fold"
+- assertVisible: "You folded"
+- takeScreenshot: arcade-holdem
+- tapOn: "Back to arcade"
+- tapOn: "Play nonograms"
+- extendedWaitUntil:
+    visible: "Nonogram row 1 column 1, unmarked"
+    timeout: 30000
+- tapOn: "Nonogram row 1 column 1, unmarked"
+- assertVisible: "Nonogram row 1 column 1, filled"
+- tapOn: "Back to arcade"
+- tapOn: "Play nonograms"
+- assertVisible: "Nonogram row 1 column 1, filled"
+- tapOn: "Undo"
+- assertVisible: "Nonogram row 1 column 1, unmarked"
+- takeScreenshot: arcade-nonogram
+- tapOn: "Back to arcade"
+- tapOn: "Play Minesweeper"
+- extendedWaitUntil:
+    visible: "Minefield row 1 column 1, covered"
+    timeout: 30000
+- tapOn: "Flag"
+- tapOn: "Minefield row 1 column 1, covered"
+- assertVisible: "Minefield row 1 column 1, flagged"
+- tapOn: "Back to arcade"
+- tapOn: "Play Minesweeper"
+- assertVisible: "Minefield row 1 column 1, flagged"
+- tapOn: "Minefield row 1 column 1, flagged"
+- tapOn: "Reveal"
+- tapOn: "Minefield row 1 column 1, covered"
+- assertVisible: "Minefield row 1 column 1, empty"
+- takeScreenshot: arcade-minesweeper
+- tapOn: "Back to arcade"
+- tapOn: "Play pinball"
+- extendedWaitUntil:
+    visible: "Ready to launch"
+    timeout: 30000
+- tapOn: "Launch ball"
+- tapOn: "Pause game"
+- assertVisible: "Paused"
+- takeScreenshot: arcade-pinball
+- tapOn: "Resume"
+- tapOn: "Restart game"
+- assertVisible: "Ready to launch"
+- tapOn: "Back to arcade"
+- tapOn: "Back to Sudoku"
+- assertVisible: "Row .* empty"

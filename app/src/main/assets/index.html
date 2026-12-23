@@ -85,7 +85,7 @@ label.setting{display:flex;justify-content:space-between;align-items:center;gap:
 .wave{animation:wave .7s ease var(--d,0ms) both}
 @media(max-height:680px){main{gap:7px;padding:8px 12px 10px}h1{font-size:25px}#board{width:min(100%,calc(100dvh - 270px))}#numbers button{padding:5px 0 4px}.tools button{padding:2px 0}.btn{padding:10px}.icon-btn{height:36px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><link rel="stylesheet" href="chess/chess.css"><link rel="stylesheet" href="arcade/hub.css"></head><body>
 <svg style="display:none"><defs>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9.5 15l1.8 1.8 3.4-3.6"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></symbol>
@@ -97,8 +97,8 @@ label.setting{display:flex;justify-content:space-between;align-items:center;gap:
 <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
 </defs></svg>
-<main>
-<header><h1>Sudoku</h1><div class="icons">
+<main id="sudoku-screen">
+<header><h1>Sudoku</h1><div class="icons"><button id="chess-open" class="icon-btn" aria-label="Open arcade">Arcade</button>
 <button class="icon-btn" id="daily-btn" aria-label="Daily challenge"><svg><use href="#i-cal"/></svg></button>
 <button class="icon-btn" id="stats-btn" aria-label="Statistics"><svg><use href="#i-chart"/></svg></button>
 <button class="icon-btn" id="settings-btn" aria-label="Settings"><svg><use href="#i-gear"/></svg></button></div></header>
@@ -118,6 +118,38 @@ label.setting{display:flex;justify-content:space-between;align-items:center;gap:
 <button id="hint"><svg><use href="#i-bulb"/></svg>Hint<span class="badge" id="hint-count">3</span></button></div><button class="btn primary" id="smart-complete" hidden style="width:100%;margin-top:8px">Auto-Complete</button>
 <div class="actions"><button class="btn primary" id="new">New puzzle</button><button class="btn" id="restart">Restart</button></div>
 </main>
+<main id="arcade-menu" hidden>
+<header><h1>Mini Arcade</h1><button id="arcade-back" class="btn" aria-label="Back to Sudoku">‹ Sudoku</button></header>
+<div class="arcade-banner"><h2>Play anywhere</h2><p>Seven classic games. No internet, no ads. Just play.</p></div>
+<div class="arcade-list">
+<button class="arcade-card" data-play="chess" aria-label="Play chess"><span class="game-icon" aria-hidden="true">♞</span><strong>Chess</strong><small>Board &amp; pieces</small></button>
+<button class="arcade-card" data-play="blackjack" aria-label="Play Blackjack"><span class="game-icon" aria-hidden="true">♦</span><strong>Blackjack</strong><small>Virtual chips</small></button>
+<button class="arcade-card" data-play="holdem" aria-label="Play Texas Hold'em"><span class="game-icon" aria-hidden="true">♠</span><strong>Texas Hold’em</strong><small>Virtual chips</small></button>
+<button class="arcade-card" data-play="nonograms" aria-label="Play nonograms"><span class="game-icon" aria-hidden="true">▦</span><strong>Nonograms</strong><small>Picture logic</small></button>
+<button class="arcade-card" data-play="minesweeper" aria-label="Play Minesweeper"><span class="game-icon" aria-hidden="true">✹</span><strong>Minesweeper</strong><small>Find safe squares</small></button>
+<button class="arcade-card" data-play="pinball" aria-label="Play pinball"><span class="game-icon" aria-hidden="true">●</span><strong>Pinball</strong><small>Flippers &amp; score</small></button>
+</div></main>
+<main id="arcade-frame-view" hidden><div class="arcade-frame-bar"><button id="arcade-frame-back" aria-label="Back to arcade">‹ Arcade</button><strong id="arcade-frame-title"></strong><span aria-hidden="true">OFFLINE</span></div><iframe id="arcade-frame" title="Game" allow="fullscreen" referrerpolicy="no-referrer"></iframe></main>
+<main id="chess-screen" hidden>
+  <div class="ch-top"><button class="btn" id="chess-back" aria-label="Back to arcade">‹ Arcade</button><h1 class="ch-wordmark">Chess</h1><button class="btn primary" id="chess-new">New game</button></div>
+  <div class="ch-meta"><strong id="chess-status" role="status" aria-live="polite">White to move</strong><small id="chess-mode">Two players</small></div>
+  <div class="ch-styles">
+    <label>Piece style<select id="chess-pieces" aria-label="Piece style"><option value="classic">Classic</option><option value="modern">Modern</option><option value="monogram">Monogram</option></select></label>
+    <label>Board style<select id="chess-theme" aria-label="Board style"><option value="wood">Walnut</option><option value="marble">Marble</option><option value="slate">Midnight</option><option value="emerald">Emerald</option></select></label>
+  </div>
+  <div id="chess-grid" aria-label="Chess board"></div>
+  <div class="ch-controls"><button class="btn" id="chess-undo">Undo move</button><button class="btn" id="chess-flip">Flip board</button><button class="btn" id="chess-hint">Suggest move</button></div>
+  <div class="ch-moves" id="chess-history" aria-label="Move history">No moves yet</div>
+  <p class="ch-note">Saved automatically · No internet required</p>
+</main>
+<div class="ch-dialog" id="chess-new-dialog" hidden><div class="ch-dialog-box" role="dialog" aria-label="New chess game">
+  <h2>New chess game</h2><p>This starts a new board and replaces the current chess match, not your Sudoku puzzle.</p>
+  <label class="ch-field">Opponent<select id="chess-opponent"><option value="local">Two players (same device)</option><option value="cpu">Computer (play as White)</option></select></label>
+  <label class="ch-field" id="chess-level-label">Computer skill<select id="chess-level"><option value="easy">Beginner</option><option value="normal" selected>Casual</option></select></label>
+  <div class="row-btns"><button class="btn" id="chess-new-cancel">Cancel</button><button class="btn primary" id="chess-new-start">Start game</button></div>
+</div></div>
+<div class="ch-dialog" id="chess-promote" hidden><div class="ch-dialog-box" role="dialog" aria-label="Promote pawn"><h2>Promote pawn</h2><p>Choose your new piece.</p><div class="ch-choice-row" id="chess-promote-options"></div><button class="btn" id="chess-promote-cancel">Cancel</button></div></div>
+
 <div id="pause-screen" class="overlay"><div class="panel"><h2>Paused</h2><p id="pause-info"></p><button class="btn primary" id="resume" style="width:100%">Resume</button></div></div>
 <div id="win-screen" class="overlay"><div class="panel"><h2 id="win-title">Solved</h2><div class="win-time" id="win-time">00:00</div><p id="win-detail"></p><span class="record" id="win-record" hidden></span><div class="row-btns"><button class="btn close">View board</button><button class="btn primary" id="win-new">New puzzle</button></div></div></div>
 <div id="daily-screen" class="overlay"><div class="panel"><h2>Daily challenge</h2><p id="daily-info"></p>
@@ -334,6 +366,6 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyThe
 /* ---------- start ---------- */
 let mode=load('sudoku-mode',{}).mode;
 document.fonts.ready.then(()=>{if(!applyState(load(mode==='daily'?'sudoku-daily':'sudoku-save',null))){gameMode='classic';generate($('difficulty').value);reset()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!done&&solution.length){paused=true;showPause();store()}});
-setInterval(()=>{if(!done&&!paused&&!overlayOpen()&&solution.length){seconds++;$('time').textContent=fmt(seconds);store()}},1000);
-})();</script></body></html>
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!done&&solution.length&&!document.body.classList.contains('playing-chess')){paused=true;showPause();store()}});
+setInterval(()=>{if(!done&&!paused&&!overlayOpen()&&solution.length&&!document.body.classList.contains('playing-chess')){seconds++;$('time').textContent=fmt(seconds);store()}},1000);
+})();</script><script src="chess/vendor.js"></script><script src="chess/logic.js"></script><script src="chess/ui.js"></script><script src="arcade/hub.js"></script></body></html>

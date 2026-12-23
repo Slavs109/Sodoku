@@ -55,7 +55,7 @@ jobs:
           cd dist
           sha256sum -c SHA256SUMS.txt
           code=$((GITHUB_RUN_NUMBER + 100))
-          tag="v1.1.${code}-preview"
+          tag="v1.2.${code}-preview"
           # Debug preview keys are ephemeral; never advertise upgrade safety.
           printf '%s\n' 'Test-only debug-signed APK; unit, lint, security and emulator gates passed. Not a production release. The original signing key was not used; install only on a fresh test device. Do not uninstall an existing Sudoku app to install this preview: its saved puzzles may be lost.' > notes.txt
           gh release create "$tag" *.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Sudoku ${tag}" --notes-file notes.txt
@@ -91,7 +91,7 @@ jobs:
       max-apk-mib: 10
       version-code-offset: 100
       release: true
-      tag: 'v1.1.{code}'
+      tag: 'v1.2.{code}'
     secrets:
       KEYSTORE_BASE64: ${{ secrets.SUDOKU_KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.SUDOKU_STORE_PASSWORD }}

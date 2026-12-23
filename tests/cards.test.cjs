@@ -1,0 +1,12 @@
+const test=require('node:test'),a=require('node:assert/strict'),E=require('../app/src/main/assets/arcade/cards/card-engine.js');
+const c=(rank,suit='S')=>({rank,suit}), d=(...cards)=>cards.reverse();
+test('52 unique cards',()=>{a.equal(new Set(E.deck().map(x=>x.suit+x.rank)).size,52)});
+test('multiple aces soften properly',()=>{a.deepEqual(E.total([c(14),c(14),c(9)]),{value:21,soft:true});a.deepEqual(E.total([c(14),c(14),c(10),c(4)]),{value:16,soft:false})});
+test('natural 3:2, simultaneous blackjack push',()=>{let s=E.startBJ(100,20,d(c(14),c(8),c(13),c(10)));a.equal(s.phase,'done');a.equal(s.balance,130);s=E.startBJ(100,20,d(c(14),c(14),c(13),c(10)));a.equal(s.balance,100)});
+test('stand and dealer bust',()=>{let s=E.startBJ(100,20,d(c(9),c(10),c(10),c(6),c(13)));E.bjAct(s,'stand');a.equal(s.balance,120)});
+test('double debit and payout, split aces dealt once',()=>{let s=E.startBJ(100,20,d(c(6),c(10),c(5),c(7),c(10)));E.bjAct(s,'double');a.equal(s.phase,'done');a.equal(s.balance,140);s=E.startBJ(100,20,d(c(14),c(10),c(14),c(7),c(10),c(9)));E.bjAct(s,'split');a.equal(s.phase,'done');a.equal(s.balance,140);a.equal(s.hands.length,2)});
+test('invalid move ignored',()=>{let s=E.startBJ(20,20,d(c(10),c(10),c(8),c(7)));a.ok(!E.bjLegal(s).includes('double'));E.bjAct(s,'double');a.equal(s.balance,0);a.equal(s.phase,'play')});
+test('wheel, flush, full house, ranking',()=>{a.deepEqual(E.rank5([c(14),c(2),c(3),c(4),c(5)]),[8,5]);a.deepEqual(E.rank5([c(14),c(2,'H'),c(3),c(4),c(5)]),[4,5]);a.deepEqual(E.rank5([c(10),c(10,'H'),c(10,'C'),c(9),c(9,'H')]),[6,10,9]);a.ok(E.compare([1,10,14,5,3],[1,10,13,11,9])>0)});
+test('best five of seven',()=>{a.deepEqual(E.best([c(10),c(11),c(12),c(13),c(14),c(2,'H'),c(3,'C')]),[8,14])});
+test('blinds, preflop and flop, fold and chip conservation',()=>{let s=E.startHE();a.deepEqual(s.wager,[5,10]);E.actHE(s,'call');a.equal(s.actor,1);E.actHE(s,'check');a.equal(s.street,1);a.equal(s.board.length,3);a.equal(s.actor,1);E.actHE(s,'bet');E.actHE(s,'fold');a.equal(s.phase,'done');a.equal(s.stack.reduce((x,y)=>x+y),1000);a.equal(s.pot,0)});
+test('randomized hold em rounds terminate and preserve chips',()=>{for(let j=0;j<100;j++){let s=E.startHE([10+j,1000-(10+j)],j%2),i=0;while(s.phase==='play'&&i++<100){let actions=E.legalHE(s);a.ok(actions.length);E.actHE(s,actions[Math.floor(Math.random()*actions.length)]);a.equal(s.stack[0]+s.stack[1]+s.pot,1000);a.ok(s.stack.every(x=>x>=0))}a.equal(s.phase,'done');a.equal(s.stack[0]+s.stack[1],1000)}})
