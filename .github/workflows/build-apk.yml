@@ -32,6 +32,8 @@ jobs:
       gradle-task: assembleDebug
       apk-glob: app/build/outputs/apk/debug/*.apk
       require-maestro: true
+      # API 35 AOSP: avoid recurring unrelated Pixel Launcher ANRs during offline UI tests.
+      emulator-target: default
       max-apk-mib: 10
       version-code-offset: 100
       check-update: false
@@ -88,6 +90,8 @@ jobs:
       gradle-task: assembleRelease
       apk-glob: app/build/outputs/apk/release/*.apk
       require-maestro: true
+      # API 35 AOSP: avoid recurring unrelated Pixel Launcher ANRs during offline UI tests.
+      emulator-target: default
       max-apk-mib: 10
       version-code-offset: 100
       release: true
