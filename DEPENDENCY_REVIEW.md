@@ -1,2 +1,8 @@
 # Dependency review
-No new runtime Android or JavaScript dependencies. Existing Android Gradle plugin 8.7.3 and Gradle 8.9 are retained. Node's built-in test runner exercises the exact shipped game code. Shared CI and security workflows are pinned to reviewed commit 554ad7bd9abe105b88c56cc54e63cfaf8f8523bd. Existing seven WOFF2 binaries were inspected with FreeType (embedded copyright and OFL URL); official OFL 1.1 notices from Google Fonts are packaged with the binaries, and the asset manifest records hashes and source links.
+Existing Android Gradle plugin 8.7.3 and Gradle 8.9 retained; reusable security and APK workflows pinned to 554ad7bd9abe105b88c56cc54e63cfaf8f8523bd. Existing font license notices retained.
+## chess.js 1.4.0
+- Upstream: https://github.com/jhlywa/chess.js/tree/v1.4.0 ; npm package https://www.npmjs.com/package/chess.js/v/1.4.0 . BSD-2-Clause, no runtime dependencies; license copied verbatim to app/src/main/assets/chess/LICENSE-chess-js.txt.
+- Downloaded npm tarball and verified its SHA-512 against the 1.4.0 registry metadata: sha512-BBJgrrtKQOzFLonR0l+k64A98NLemPwNsCskwb+29bRwobUa4iTm51E1kwGPbWXAcfdDa18nad6vpPPKPWarqw== .
+- Vendored dist/cjs/chess.js with tiny CommonJS/browser export wrapper and source-map comment removed; no modification to engine rules. Only 107 KB raw, no network access or compilation dependency on-device.
+- Chosen over implementing chess rules from scratch; tested exact bundled code across rules, moves, saved history and two-ply CPU. No ratings or third-party AI service. Node tests and Android smoke gate; monitor upstream updates through pinned dependency review.
+- No other new runtime dependency. Card, grid puzzle and pinball engines original local JS. All new art code-authored (manifest). Development-only Chromium/Playwright was used for responsive 360x640 offline browser checks; not packaged or required at runtime.

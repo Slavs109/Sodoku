@@ -1,8 +1,5 @@
-# Sudoku project state
-- App ID: com.example.sudoku (unchanged). Local storage keys, offline WebView and activity retained; no network permission.
-- Latest failed build (45864524549, Nov 26): Gradle evaluation line 3; legacy signing secrets were absent. Replaced ambiguous command-style DSL with explicit assignments, centralized signing in CI.
-- Preview: version 1.1.<run+100>, debug signed, only safe for new/isolated installations. No original key rotation, no automatic production publication. Never uninstall an existing app just to install a preview.
-- Production: manual workflow on main, requires all four original SUDOKU_* secrets, then shared certificate/update/release checks. There are no earlier published releases to compare against today; existing historical debug installs may not upgrade.
-- Mandatory gates: shared pinned security scan, Node tests exercising the actual shipped generator/game/save functions, lint, signed APK verification, permission/size reports, Android API 35 install and Maestro gameplay/persistence/difficulty/daily flow, visual artifacts and checksum verification.
-- All seven existing font binaries were checked for embedded copyright and OFL metadata; upstream license notices are bundled as app assets.
-- Deployment evidence: pending the new CI run; review actual screen captures and reports before calling stable. Physical-device verification and existing old debug-key upgrade remain unverified.
+# Sudoku / Mini Arcade project state
+- Existing Android package com.example.sudoku and localStorage keys unchanged. Six new games are accessible through Arcade. Existing Sudoku main screen, puzzle generation, difficulty, stats and pause preserved. Arcade clock isolation/back navigation and game-specific saved progress.
+- Version 1.2.<run+100>, filename Sudoku-1.2.<code>-preview.apk for debug/test; production original signing credentials required unchanged. Previous verified test-only release 1.1.138-preview. Original production signer not available; don't uninstall any existing app.
+- 34 local engine regressions passed: original Sudoku (8), chess (5), card games (10), nonograms/minesweeper (6), pinball (5). 360x640 Chromium offline touch browser entry points and integrated arcade navigation checked; screenshots reviewed. Physical Android not tested. Android CI security, lint, signature, manifest/size, emulator install, original Sudoku and new Arcade Maestro gameplay still mandatory before release and checksum validation.
+- Chess rules vendor and BSD license recorded. No new permissions, external connectivity or real-money features. Pinball high score persists; active ball does not persist, by design.

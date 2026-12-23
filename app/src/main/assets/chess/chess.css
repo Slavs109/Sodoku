@@ -1,0 +1,37 @@
+[hidden]{display:none!important}
+#chess-open{font-weight:800;color:var(--brass);min-width:47px;font-size:13px}
+#chess-screen{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;justify-content:flex-start;max-width:600px;gap:10px;padding:12px 14px 18px}
+.ch-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ch-top .btn{padding:9px 12px;font-size:13px}
+.ch-wordmark{font:italic 600 30px/1 Fraunces,serif;color:var(--brass);margin:0}
+.ch-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.ch-meta strong{font-size:15px}.ch-meta small{color:var(--muted)}
+.ch-styles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ch-styles label,.ch-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);font-weight:700}
+.ch-styles select,.ch-field select{width:100%;height:39px;padding:7px;border-radius:10px;color:var(--text);background:var(--surface);border:1px solid var(--line);font:600 13px Figtree,system-ui,sans-serif}
+#chess-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,470px,58vh);aspect-ratio:1;margin:auto;overflow:hidden;border:2px solid var(--line-strong);border-radius:8px;box-shadow:var(--shadow);flex-shrink:0;--light:#ebd8ad;--dark:#94704e}
+#chess-grid[data-board=marble]{--light:#e8e9e7;--dark:#839298}
+#chess-grid[data-board=slate]{--light:#adb9d3;--dark:#475579}
+#chess-grid[data-board=emerald]{--light:#ddd9bc;--dark:#4e8066}
+.ch-square{position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center;min-width:0;line-height:1;border-radius:0;transition:none;isolation:isolate;background:var(--light);color:var(--dark)}
+.ch-square.dark{background:var(--dark);color:var(--light)}
+.ch-square.last{box-shadow:inset 0 0 0 100px #e2c65755}
+.ch-square.selected{box-shadow:inset 0 0 0 3px #f6c04b,inset 0 0 0 100px #ffe28d50}
+.ch-square.check{background:#db6c75}
+.ch-square.legal::after{content:"";position:absolute;width:23%;aspect-ratio:1;border-radius:50%;background:#192e2e70;z-index:2;pointer-events:none}
+.ch-square.legal.occupied::after{width:89%;border:3px solid #203b3b9c;background:transparent}
+.ch-square:active{transform:none}
+.ch-coord{position:absolute;pointer-events:none;font:700 9px/1 Figtree,system-ui,sans-serif;z-index:2}.ch-file{bottom:2px;right:3px}.ch-rank{top:3px;left:3px}
+.ch-piece{display:block;width:84%;height:84%;max-width:60px;pointer-events:none;filter:drop-shadow(0 2px 1px #0006)}
+.ch-piece.white{--fill:#fff1ce;--stroke:#463724}.ch-piece.black{--fill:#263241;--stroke:#e1bb7b}
+.ch-piece path,.ch-piece circle,.ch-piece rect,.ch-piece polygon{fill:var(--fill);stroke:var(--stroke);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ch-piece .ch-detail{fill:none;stroke:var(--stroke);stroke-width:1.3}
+.ch-piece .ch-letter{fill:var(--stroke);font:900 21px Figtree,system-ui,sans-serif;text-anchor:middle}
+.ch-moves{font:600 12px/1.45 Figtree,system-ui,sans-serif;color:var(--muted);min-height:38px;max-height:70px;overflow:auto;background:var(--surface);border:1px solid var(--line);padding:8px 10px;border-radius:10px}
+.ch-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ch-controls .btn{padding:9px 2px;font-size:12px}
+.ch-controls .btn:disabled{opacity:.4}.ch-note{margin:0;font-size:11px;text-align:center;color:var(--muted)}
+.ch-dialog{position:fixed;z-index:20;inset:0;display:grid;place-items:center;background:var(--scrim);padding:16px}
+.ch-dialog-box{width:min(100%,360px);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;padding:18px;display:grid;gap:12px}
+.ch-dialog-box h2{font:600 24px Fraunces,serif;margin:0}.ch-dialog-box p{font-size:13px;color:var(--muted);margin:0}
+.ch-choice-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.ch-choice-row button{border:1px solid var(--line);border-radius:10px;min-height:62px;font-size:10px}.ch-choice-row .ch-piece{width:36px;height:36px;margin:auto}
+@media(max-height:650px){#chess-screen{gap:6px;padding:7px 10px}#chess-grid{width:min(100%,470px,56vh)}.ch-wordmark{font-size:24px}.ch-styles select{height:34px}.ch-meta{padding:6px 8px}.ch-moves{min-height:30px}.ch-controls .btn{padding:7px 2px}}
