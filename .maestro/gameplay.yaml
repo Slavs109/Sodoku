@@ -3,17 +3,29 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
 ---
 - launchApp:
     clearState: true
+# There may be Android system overlays before the app enters the UI hierarchy.
+# Dismiss only these identified system dialogs; the app assertion remains mandatory.
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "Viewing full screen|Pixel Launcher isn.t responding|Row .* empty"
+          timeout: 90000
+      - runFlow:
+          when:
+            visible: "Viewing full screen"
+          commands:
+            - tapOn: "Got it"
+            - assertNotVisible: "Viewing full screen"
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn.t responding"
+          commands:
+            - tapOn: "Wait"
+            - assertNotVisible: "Pixel Launcher isn.t responding"
 - extendedWaitUntil:
     visible: "Row .* empty"
     timeout: 90000
-# Android's one-time immersive-mode tutorial overlays the top controls.
-# Accept it the way a new user does; game assertions below remain mandatory.
-- runFlow:
-    when:
-      visible: "Viewing full screen"
-    commands:
-      - tapOn: "Got it"
-      - assertNotVisible: "Viewing full screen"
 - assertVisible: "Sudoku"
 - takeScreenshot: 01-start
 - tapOn:
@@ -27,14 +39,29 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
 - tapOn: "Hint.*"
 - assertVisible: "Hint used. 2 left"
 - takeScreenshot: 02-hint-undo
-# Android's one-time immersive-mode tutorial overlays the top controls.
-# Accept it the way a new user does; game assertions below remain mandatory.
-- runFlow:
-    when:
-      visible: "Viewing full screen"
+# There may be Android system overlays before the app enters the UI hierarchy.
+# Dismiss only these identified system dialogs; the app assertion remains mandatory.
+- repeat:
+    times: 3
     commands:
-      - tapOn: "Got it"
-      - assertNotVisible: "Viewing full screen"
+      - extendedWaitUntil:
+          visible: "Viewing full screen|Pixel Launcher isn.t responding|Pause"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Viewing full screen"
+          commands:
+            - tapOn: "Got it"
+            - assertNotVisible: "Viewing full screen"
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn.t responding"
+          commands:
+            - tapOn: "Wait"
+            - assertNotVisible: "Pixel Launcher isn.t responding"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
 - tapOn: "Pause"
 - runFlow:
     when:
@@ -43,17 +70,62 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
       - tapOn: "Got it"
       - assertNotVisible: "Viewing full screen"
       - tapOn: "Pause"
-- assertVisible: "Paused"
-- stopApp
-- launchApp
-# Android's one-time immersive-mode tutorial overlays the top controls.
-# Accept it the way a new user does; game assertions below remain mandatory.
 - runFlow:
     when:
-      visible: "Viewing full screen"
+      visible: "Pixel Launcher isn.t responding"
     commands:
-      - tapOn: "Got it"
-      - assertNotVisible: "Viewing full screen"
+      - tapOn: "Wait"
+      - assertNotVisible: "Pixel Launcher isn.t responding"
+      - runFlow:
+          when:
+            notVisible: "Paused"
+          commands:
+            - tapOn: "Pause"
+# There may be Android system overlays before the app enters the UI hierarchy.
+# Dismiss only these identified system dialogs; the app assertion remains mandatory.
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "Viewing full screen|Pixel Launcher isn.t responding|Paused"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Viewing full screen"
+          commands:
+            - tapOn: "Got it"
+            - assertNotVisible: "Viewing full screen"
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn.t responding"
+          commands:
+            - tapOn: "Wait"
+            - assertNotVisible: "Pixel Launcher isn.t responding"
+- extendedWaitUntil:
+    visible: "Paused"
+    timeout: 30000
+- stopApp
+- launchApp
+# There may be Android system overlays before the app enters the UI hierarchy.
+# Dismiss only these identified system dialogs; the app assertion remains mandatory.
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "Viewing full screen|Pixel Launcher isn.t responding|Paused"
+          timeout: 60000
+      - runFlow:
+          when:
+            visible: "Viewing full screen"
+          commands:
+            - tapOn: "Got it"
+            - assertNotVisible: "Viewing full screen"
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn.t responding"
+          commands:
+            - tapOn: "Wait"
+            - assertNotVisible: "Pixel Launcher isn.t responding"
 - extendedWaitUntil:
     visible: "Paused"
     timeout: 60000
