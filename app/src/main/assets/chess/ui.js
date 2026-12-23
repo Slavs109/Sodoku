@@ -24,10 +24,14 @@ function svg(p,style=state.pieces){
  return '<svg class="ch-piece '+(p.color==='w'?'white':'black')+'" viewBox="0 0 48 48" aria-hidden="true">'+content+'</svg>';
 }
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}}
-const v=load(),state={pieces:['classic','modern','monogram'].includes(v.pieces)?v.pieces:'classic',board:['wood','marble','slate','emerald'].includes(v.board)?v.board:'wood',mode:v.mode==='cpu'?'cpu':'local',level:v.level==='easy'?'easy':'normal',flip:v.flip===true};
-let game=api.restore(v.moves),selected=null,suggestion=null,pending=null,active=false,task=0,thinking=false;
+const PROFILE_NAMES={easy:'Apprentice',normal:'Strategist',tactical:'Duelist',expert:'Grand Sorcerer'};
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const v=load(),state={pieces:['classic','modern','monogram'].includes(v.pieces)?v.pieces:'classic',board:['wood','marble','slate','emerald'].includes(v.board)?v.board:'wood',mode:v.mode==='cpu'?'cpu':'local',level:Object.prototype.hasOwnProperty.call(PROFILE_NAMES,v.level)?v.level:'normal',side:v.side==='b'?'b':'w',view:v.view==='wizard'?'wizard':'classic',motion:v.motion!==false,flip:v.flip===true};
+let game=api.restore(v.moves),selected=null,suggestion=null,pending=null,active=false,task=0,thinking=false,searchController=null,wizard=null;
+function onCpuTurn(){return state.mode==='cpu'&&game.turn()!==state.side}
+function disposeWizard(){if(wizard){wizard.destroy();wizard=null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({...state,moves:game.history()}))}catch{}}
-function render(){
+function render(animation=null){
   const grid=$('chess-grid');grid.dataset.board=state.board;grid.replaceChildren();
   const options=selected?game.moves({square:selected,verbose:true}):[],allowed=new Set(options.map(m=>m.to)),last=game.history({verbose:true}).slice(-1)[0];
   const files=state.flip?'hgfedcba':'abcdefgh',ranks=state.flip?'12345678':'87654321';
@@ -38,25 +42,52 @@ function render(){
     if(p)b.innerHTML=svg(p);if(fi===0)b.insertAdjacentHTML('beforeend','<span class="ch-coord ch-rank" aria-hidden="true">'+ranks[ri]+'</span>');if(ri===7)b.insertAdjacentHTML('beforeend','<span class="ch-coord ch-file" aria-hidden="true">'+files[fi]+'</span>');
     b.onclick=()=>click(sq);grid.append(b);
   }
+  const viewing=state.view==='wizard';grid.hidden=viewing;
+  $('chess-wizard').hidden=!viewing;$('chess-motion-label').hidden=!viewing;
+  $('chess-2d').setAttribute('aria-pressed',String(!viewing));$('chess-3d').setAttribute('aria-pressed',String(viewing));
+  $('chess-motion').checked=state.motion;$('chess-pieces').disabled=viewing;
+  $('chess-wizard-note').hidden=true;
+  if(viewing&&active){
+    try{
+      if(!wizard)wizard=window.WizardChess3D.create($('chess-wizard'),{onSquare:click});
+      if(!wizard)throw Error('3D renderer unavailable');
+      let check=null;if(game.inCheck()){for(const row of game.board())for(const p of row)if(p&&p.type==='k'&&p.color===game.turn())check=p.square;}
+      if(wizard.render({board:game.board(),flipped:state.flip,selected,legal:[...allowed],last:suggestion||last,check,theme:state.board,animate:state.motion&&!reduceMotion.matches,animation:state.motion&&!reduceMotion.matches?animation:null})===false)throw Error('3D renderer unavailable');
+    }catch(e){disposeWizard();grid.hidden=false;$('chess-wizard').hidden=true;$('chess-wizard-note').hidden=false;$('chess-wizard-note').textContent='3D isn’t available here. Switch to Classic 2D to continue.';}
+  }else disposeWizard();
   $('chess-status').textContent=thinking?'Computer thinking…':api.status(game);
-  $('chess-mode').textContent=state.mode==='cpu'?'vs Computer':'Two players';
+  $('chess-mode').textContent=state.mode==='cpu'?'vs '+PROFILE_NAMES[state.level]:'Two players';
   $('chess-pieces').value=state.pieces;$('chess-theme').value=state.board;
-  $('chess-undo').disabled=!game.history().length;
+  $('chess-undo').disabled=state.mode==='cpu'?!game.history({verbose:true}).some(m=>m.color===state.side):!game.history().length;
   $('chess-hint').disabled=thinking||game.isGameOver();
   const moves=game.history(),pairs=[];for(let i=0;i<moves.length;i+=2)pairs.push((i/2+1)+'. '+moves[i]+(moves[i+1]?' '+moves[i+1]:''));
-  $('chess-history').textContent=(suggestion?'Suggestion: '+suggestion.san+' · ':'')+(pairs.join('   ')||'No moves yet');$('chess-history').scrollTop=$('chess-history').scrollHeight;
+  const historyEl=$('chess-history');
+  historyEl.textContent=(suggestion?'Suggestion: '+suggestion.san+' · ':'')+(pairs.join('   ')||'No moves yet');
+  // Android WebView exposes the accessible name rather than this node's text.
+  historyEl.setAttribute('aria-label','Move history: '+historyEl.textContent);
+  historyEl.scrollTop=historyEl.scrollHeight;
 }
-function cancelCPU(){task++;thinking=false}
+function cancelCPU(){task++;if(searchController)searchController.abort();searchController=null;thinking=false}
 function schedule(){
- if(!active||task<0||state.mode!=='cpu'||game.turn()!=='b'||game.isGameOver())return;
- const token=++task;thinking=true;render();setTimeout(()=>{
- if(token!==task||!active)return;
- try{const move=api.chooseMove(game,state.level);if(move)game.move(move);}finally{thinking=false;selected=null;suggestion=null;save();render()}
- },160);
+ if(!active||!onCpuTurn()||game.isGameOver()||thinking)return;
+ const token=++task;thinking=true;searchController=new AbortController();const signal=searchController.signal;
+ render();setTimeout(async()=>{
+  if(token!==task||!active||signal.aborted)return;
+  let move=null;
+  try{
+    move=typeof api.chooseMoveAsync==='function'?await api.chooseMoveAsync(game,state.level,{signal}):api.chooseMove(game,state.level);
+  }catch(e){
+    if(token===task&&!signal.aborted)move=game.moves({verbose:true})[0]||null;
+  }
+  if(token!==task||!active||signal.aborted)return;
+  thinking=false;searchController=null;selected=null;suggestion=null;
+  let played=null;if(move&&onCpuTurn()&&!game.isGameOver())played=game.move(move);
+  save();render(played);
+ },state.view==='wizard'&&state.motion&&!reduceMotion.matches?850:120);
 }
-function apply(move){game.move(move);selected=null;suggestion=null;pending=null;$('chess-promote').hidden=true;save();render();schedule()}
+function apply(move){const played=game.move(move);selected=null;suggestion=null;pending=null;$('chess-promote').hidden=true;save();render(played);schedule()}
 function click(sq){
- if(!active||thinking||game.isGameOver()||(state.mode==='cpu'&&game.turn()==='b'))return;
+ if(!active||thinking||game.isGameOver()||onCpuTurn())return;
  if(selected===sq){selected=null;render();return}
  if(selected){
    const possible=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);
@@ -76,21 +107,25 @@ function open(){
  $('arcade-menu').hidden=true;$('sudoku-screen').hidden=true;$('chess-screen').hidden=false;document.body.classList.add('playing-chess');active=true;render();schedule();
 }
 function close(){
- cancelCPU();active=false;closeDialogs();selected=null;suggestion=null;save();$('chess-screen').hidden=true;window.ArcadeHub.open();
+ cancelCPU();active=false;disposeWizard();closeDialogs();selected=null;suggestion=null;save();$('chess-screen').hidden=true;window.ArcadeHub.open();
 }
 $('chess-back').onclick=close;
+$('chess-2d').onclick=()=>{state.view='classic';save();render()};
+$('chess-3d').onclick=()=>{state.view='wizard';save();render()};
+$('chess-motion').onchange=e=>{state.motion=e.target.checked;save();render()};
 $('chess-pieces').onchange=e=>{state.pieces=e.target.value;save();render()};
 $('chess-theme').onchange=e=>{state.board=e.target.value;save();render()};
 $('chess-flip').onclick=()=>{state.flip=!state.flip;save();render()};
 $('chess-undo').onclick=()=>{
- cancelCPU();if(game.history().length){game.undo();if(state.mode==='cpu'&&game.turn()==='b'&&game.history().length)game.undo()}
+ cancelCPU();if(game.history().length){if(state.mode!=='cpu'||game.history({verbose:true}).some(m=>m.color===state.side)){game.undo();if(state.mode==='cpu')while(game.history().length&&game.turn()!==state.side)game.undo()}}
  selected=null;suggestion=null;save();render();schedule();
 };
 $('chess-hint').onclick=()=>{if(!thinking&&!game.isGameOver()){suggestion=api.chooseMove(game,'normal');selected=suggestion?.from||null;render()}};
-$('chess-new').onclick=()=>{$('chess-opponent').value=state.mode;$('chess-level').value=state.level;$('chess-level-label').hidden=state.mode!=='cpu';$('chess-new-dialog').hidden=false};
-$('chess-opponent').onchange=e=>{$('chess-level-label').hidden=e.target.value!=='cpu'};
+function updateOpponentFields(mode){$('chess-level-label').hidden=mode!=='cpu';$('chess-side-label').hidden=mode!=='cpu'}
+$('chess-new').onclick=()=>{$('chess-opponent').value=state.mode;$('chess-level').value=state.level;$('chess-side').value=state.side;updateOpponentFields(state.mode);$('chess-new-dialog').hidden=false};
+$('chess-opponent').onchange=e=>updateOpponentFields(e.target.value);
 $('chess-new-cancel').onclick=()=>{$('chess-new-dialog').hidden=true};
-$('chess-new-start').onclick=()=>{cancelCPU();state.mode=$('chess-opponent').value;state.level=$('chess-level').value;game=new api.Chess();selected=null;suggestion=null;closeDialogs();save();render();schedule()};
+$('chess-new-start').onclick=()=>{cancelCPU();state.mode=$('chess-opponent').value;state.level=$('chess-level').value;state.side=$('chess-side').value;if(state.mode==='cpu')state.flip=state.side==='b';game=new api.Chess();selected=null;suggestion=null;closeDialogs();save();render();schedule()};
 $('chess-promote-cancel').onclick=()=>{$('chess-promote').hidden=true;pending=null};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelCPU();save()}else if(active){render();schedule()}});
 window.ArcadeChessUI={open,close};

@@ -6,3 +6,6 @@ Existing Android Gradle plugin 8.7.3 and Gradle 8.9 retained; reusable security 
 - Vendored dist/cjs/chess.js with tiny CommonJS/browser export wrapper and source-map comment removed; no modification to engine rules. Only 107 KB raw, no network access or compilation dependency on-device.
 - Chosen over implementing chess rules from scratch; tested exact bundled code across rules, moves, saved history and two-ply CPU. No ratings or third-party AI service. Node tests and Android smoke gate; monitor upstream updates through pinned dependency review.
 - No other new runtime dependency. Card, grid puzzle and pinball engines original local JS. All new art code-authored (manifest). Development-only Chromium/Playwright was used for responsive 360x640 offline browser checks; not packaged or required at runtime.
+
+## 1.3 revision
+No new runtime libraries. Wizard 3D projects original mesh geometry in Canvas 2D to avoid WebGL hardware dependency; four chess opponents use bounded cooperative local search on a private chess.js clone. Card motion uses CSS and stable DOM nodes. Development-only Chromium and Playwright tested the mobile UI; not packaged.

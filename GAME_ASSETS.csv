@@ -10,5 +10,6 @@ Asset,Path,Source,License,SHA256,Embedded copyright
 "Original chess piece sets, board colors and hub","app/src/main/assets/chess and arcade/hub.css","Project-authored SVG/CSS/Unicode","Original project assets","",""
 "Chess rules library","app/src/main/assets/chess/vendor.js","https://github.com/jhlywa/chess.js/tree/v1.4.0","BSD-2-Clause","c3f8e54b4e645a303f5e8a20a4c16fc96ae8418d8d529208e29daf8a86ea079f","Copyright (c) 2025, Jeff Hlywa"
 "Card faces, backs, table art","app/src/main/assets/arcade/cards","Original procedural CSS and text","Original project assets","",""
-"Grid puzzles","app/src/main/assets/arcade/puzzles","Original generated patterns and CSS","Original project assets","",""
+"Grid puzzles","app/src/main/assets/arcade/puzzles","Original generated nonogram patterns and CSS","Original project assets","",""
 "Pinball illustration/table","app/src/main/assets/arcade/pinball","Original procedural Canvas graphics","Original project assets","",""
+"Original wizard 3D geometry and animations","app/src/main/assets/chess/wizard3d.js","Project-authored 3D mesh vertices, Canvas perspective projection, stars and capture animation","Original project assets","",""

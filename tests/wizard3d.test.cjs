@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {project,coords,squareAt,sculpt}=require('../app/src/main/assets/chess/wizard3d.js');
+test('perspective projects identical front tiles larger than back tiles',()=>{assert.ok(project(1,0,4).x>project(1,0,-4).x);assert.ok(project(0,1,0).y<project(0,0,0).y);});
+test('square mapping agrees with both orientations, all 64 cells',()=>{for(let flipped of [false,true])for(let r=0;r<8;r++)for(let f=0;f<8;f++){let sq=squareAt(f,r,flipped);assert.deepEqual(coords(sq,flipped),[f-3.5,r-3.5]);}});
+test('six distinguishable sculpted mesh types for both teams have finite real 3D faces',()=>{for(let color of ['w','b']){let sig=[];for(let type of ['p','n','b','r','q','k']){let m=sculpt(type,color);assert.ok(m.length>40);assert.ok(m.every(f=>f.v.length>=3&&f.v.every(v=>v.length===3&&v.every(Number.isFinite))));assert.ok(new Set(m.flatMap(f=>f.v.map(v=>v[1]))).size>4);sig.push(JSON.stringify(m));}assert.equal(new Set(sig).size,6);}});
