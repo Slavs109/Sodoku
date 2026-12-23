@@ -1,0 +1,48 @@
+appId: com.example.sudoku
+name: Sudoku gameplay, undo, difficulty and persisted hint
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Row .* empty"
+    timeout: 90000
+- assertVisible: "Sudoku"
+- takeScreenshot: 01-start
+- tapOn:
+    text: "Row .* empty"
+    index: 0
+- tapOn: "Hint.*"
+- extendedWaitUntil:
+    visible: "Hint used. 2 left"
+    timeout: 20000
+- tapOn: "Undo"
+- tapOn: "Hint.*"
+- assertVisible: "Hint used. 2 left"
+- takeScreenshot: 02-hint-undo
+- tapOn: "Pause"
+- assertVisible: "Paused"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Paused"
+    timeout: 60000
+- tapOn: "Resume"
+- tapOn: "Hint.*"
+- assertVisible: "Hint used. 1 left"
+- takeScreenshot: 03-persisted-hint
+- tapOn: "Difficulty"
+- tapOn: "Easy"
+- extendedWaitUntil:
+    visible: "Row .* empty"
+    timeout: 30000
+- takeScreenshot: 04-easy
+- tapOn: "Daily challenge"
+- assertVisible: "Day streak"
+- tapOn: "Play today.*"
+- extendedWaitUntil:
+    visible: "Row .* empty"
+    timeout: 30000
+- takeScreenshot: 05-daily
+- tapOn: "Daily challenge"
+- tapOn: "Back to classic game"
+- assertVisible: "Row .* empty"

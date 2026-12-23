@@ -1,0 +1,9 @@
+Asset,Path,Source,License status
+Atkinson Hyperlegible,app/src/main/assets/fonts/atkinson.woff2,Existing bundled font,Existing binary provenance/license record to verify before stable redistribution
+Figtree,app/src/main/assets/fonts/figtree-latin-wght-normal.woff2,Existing bundled font,Existing binary provenance/license record to verify before stable redistribution
+Fraunces,app/src/main/assets/fonts/fraunces-latin-opsz-normal.woff2,Existing bundled font,Existing binary provenance/license record to verify before stable redistribution
+Fraunces italic,app/src/main/assets/fonts/fraunces-latin-opsz-italic.woff2,Existing bundled font,Existing binary provenance/license record to verify before stable redistribution
+Lexend,app/src/main/assets/fonts/lexend.woff2,Existing bundled font,Existing binary provenance/license record to verify before stable redistribution
+Nunito,app/src/main/assets/fonts/nunito.woff2,Existing bundled font,Existing binary provenance/license record to verify before stable redistribution
+Source Serif,app/src/main/assets/fonts/source-serif.woff2,Existing bundled font,Existing binary provenance/license record to verify before stable redistribution
+App icon and SVG UI,app/src/main/res and index.html,Existing project,No new external assets added

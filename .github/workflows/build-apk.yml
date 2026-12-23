@@ -1,45 +1,99 @@
-name: Build Android APK
+name: Sudoku Android
 on:
-  workflow_dispatch:
   push:
+    branches: [main, dot/sudoku-standards]
+  pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      production:
+        description: 'Publish production using the original persistent signing key'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: sudoku-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  build:
-    runs-on: ubuntu-24.04
+  security:
+    uses: Slavs109/android-build-tools/.github/workflows/security-scan.yml@554ad7bd9abe105b88c56cc54e63cfaf8f8523bd
+  preview:
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.production }}
+    needs: security
+    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@554ad7bd9abe105b88c56cc54e63cfaf8f8523bd
     permissions:
-      contents: read
+      contents: write
+    with:
+      node-version: '22'
+      pre-build: 'node --test tests/*.test.cjs && gradle wrapper --gradle-version 8.9'
+      test-task: testDebugUnitTest
+      quality-tasks: lintDebug
+      gradle-task: assembleDebug
+      apk-glob: app/build/outputs/apk/debug/*.apk
+      require-maestro: true
+      max-apk-mib: 10
+      version-code-offset: 100
+      check-update: false
+      release: false
+  publish-preview:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/download-artifact@v4
         with:
-          distribution: temurin
-          java-version: '17'
-      - name: Configure preinstalled Android SDK
-        run: |
-          echo "ANDROID_HOME=${ANDROID_SDK_ROOT}" >> "$GITHUB_ENV"
-          yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '8.9'
-      - name: Build APK
+          name: verified-apks
+          path: dist
+      - name: Publish verified test-only prerelease
         env:
-          SUDOKU_VERSION_CODE: ${{ github.run_number }}
-          KEYSTORE_BASE64: ${{ secrets.SUDOKU_KEYSTORE_BASE64 }}
-          SUDOKU_STORE_PASSWORD: ${{ secrets.SUDOKU_STORE_PASSWORD }}
-          SUDOKU_KEY_ALIAS: ${{ secrets.SUDOKU_KEY_ALIAS }}
-          SUDOKU_KEY_PASSWORD: ${{ secrets.SUDOKU_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            umask 077
-            export SUDOKU_KEYSTORE="$RUNNER_TEMP/sudoku-signing.jks"
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$SUDOKU_KEYSTORE"
-            trap 'rm -f "$SUDOKU_KEYSTORE"' EXIT
-          else
-            echo "::warning::Permanent signing key not configured. This APK may require uninstalling the previous version."
-          fi
-          gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Sudoku-Android-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          code=$((GITHUB_RUN_NUMBER + 100))
+          tag="v1.1.${code}-preview"
+          # Debug preview keys are ephemeral; never advertise upgrade safety.
+          printf '%s\n' 'Test-only debug-signed APK; unit, lint, security and emulator gates passed. Not a production release. The original signing key was not used; install only on a fresh test device. Do not uninstall an existing Sudoku app to install this preview: its saved puzzles may be lost.' > notes.txt
+          gh release create "$tag" *.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Sudoku ${tag}" --notes-file notes.txt
+          mkdir verified
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p '*.apk' -D verified
+          (cd verified && sha256sum -c ../SHA256SUMS.txt)
+  key-check:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.production && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all original signing credentials
+        env:
+          KEY: ${{ secrets.SUDOKU_KEYSTORE_BASE64 }}
+          STORE: ${{ secrets.SUDOKU_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.SUDOKU_KEY_ALIAS }}
+          PASSWORD: ${{ secrets.SUDOKU_KEY_PASSWORD }}
+        run: |
+          [[ -n "$KEY" && -n "$STORE" && -n "$ALIAS" && -n "$PASSWORD" ]] || { echo "::error::Production release blocked: restore the original signing credentials."; exit 1; }
+  production:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.production && github.ref == 'refs/heads/main' }}
+    needs: [security, key-check]
+    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@554ad7bd9abe105b88c56cc54e63cfaf8f8523bd
+    permissions:
+      contents: write
+    with:
+      node-version: '22'
+      pre-build: 'node --test tests/*.test.cjs && gradle wrapper --gradle-version 8.9'
+      test-task: testReleaseUnitTest
+      quality-tasks: lintRelease
+      gradle-task: assembleRelease
+      apk-glob: app/build/outputs/apk/release/*.apk
+      require-maestro: true
+      max-apk-mib: 10
+      version-code-offset: 100
+      release: true
+      tag: 'v1.1.{code}'
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.SUDOKU_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.SUDOKU_STORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.SUDOKU_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.SUDOKU_KEY_PASSWORD }}
