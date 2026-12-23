@@ -30,14 +30,15 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
 - tapOn: "Hint.*"
 - assertVisible: "Hint used. 1 left"
 - takeScreenshot: 03-persisted-hint
-- tapOn: "Difficulty"
+- tapOn: ".*Difficulty.*Medium.*|Difficulty|Medium"
 - tapOn: "Easy"
 - extendedWaitUntil:
     visible: "Row .* empty"
     timeout: 30000
+- assertVisible: "Difficulty: Easy|Easy|.*Difficulty.*Easy.*"
 - takeScreenshot: 04-easy
 - tapOn: "Daily challenge"
-- assertVisible: "Day streak"
+- assertVisible: ".*Day streak.*"
 - tapOn: "Play today.*"
 - extendedWaitUntil:
     visible: "Row .* empty"

@@ -215,7 +215,7 @@ function draw(){
     let p=b.querySelector('.pencil');if(p)[...p.children].forEach((s,k)=>s.classList.toggle('hl',settings.highlight&&sel===k+1&&!!s.textContent));
     b.setAttribute('aria-label','Row '+(r+1)+' column '+(c+1)+(v?', '+v:', empty'))}
   for(let n=1;n<=9;n++){let btn=$('numbers').children[n-1],left=9-values.filter((v,i)=>v===n&&v===solution[i]).length;btn.classList.toggle('complete',left<=0);btn.disabled=left<=0;btn.querySelector('small').textContent=left>0?left:''}
-  document.body.classList.toggle('daily',gameMode==='daily');$('daily-pill').textContent='Daily · '+NAMES[difficulty];
+  $('difficulty').setAttribute('aria-label','Difficulty: '+NAMES[difficulty]);document.body.classList.toggle('daily',gameMode==='daily');$('daily-pill').textContent='Daily · '+NAMES[difficulty];
   let m=$('mistakes');if(settings.limit){if(m.children.length!==3)m.innerHTML='<i></i><i></i><i></i>';[...m.children].forEach((d,k)=>d.classList.toggle('on',k<mistakes))}else m.textContent=mistakes+(mistakes===1?' mistake':' mistakes');
   $('hint-count').textContent=hints;$('hint-count').classList.toggle('zero',!hints);
   $('notes').classList.toggle('on',notesMode);$('notes').setAttribute('aria-pressed',notesMode);
