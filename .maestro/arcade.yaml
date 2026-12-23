@@ -67,7 +67,7 @@ name: Offline arcade navigation, 2D and 3D chess, AI, cards, puzzles and pinball
     visible: "White to move.*"
     timeout: 30000
 - assertVisible: ".*Apprentice.*"
-- assertVisible: ".*1. e4 .*"
+- assertVisible: '.*Move history: 1\. e4 \S+.*'
 - takeScreenshot: chess-opponent
 - tapOn: "Back to arcade"
 - tapOn: "Play Blackjack"

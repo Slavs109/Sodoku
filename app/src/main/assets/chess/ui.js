@@ -61,7 +61,11 @@ function render(animation=null){
   $('chess-undo').disabled=state.mode==='cpu'?!game.history({verbose:true}).some(m=>m.color===state.side):!game.history().length;
   $('chess-hint').disabled=thinking||game.isGameOver();
   const moves=game.history(),pairs=[];for(let i=0;i<moves.length;i+=2)pairs.push((i/2+1)+'. '+moves[i]+(moves[i+1]?' '+moves[i+1]:''));
-  $('chess-history').textContent=(suggestion?'Suggestion: '+suggestion.san+' · ':'')+(pairs.join('   ')||'No moves yet');$('chess-history').scrollTop=$('chess-history').scrollHeight;
+  const historyEl=$('chess-history');
+  historyEl.textContent=(suggestion?'Suggestion: '+suggestion.san+' · ':'')+(pairs.join('   ')||'No moves yet');
+  // Android WebView exposes the accessible name rather than this node's text.
+  historyEl.setAttribute('aria-label','Move history: '+historyEl.textContent);
+  historyEl.scrollTop=historyEl.scrollHeight;
 }
 function cancelCPU(){task++;if(searchController)searchController.abort();searchController=null;thinking=false}
 function schedule(){
