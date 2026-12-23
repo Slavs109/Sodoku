@@ -173,10 +173,10 @@ function generate(level,rng){rand=rng||Math.random;difficulty=level;solution=Arr
 /* ---------- save / restore ---------- */
 function store(){save(gameMode==='daily'?'sudoku-daily':'sudoku-save',{solution,puzzle,values,pencils:pencils.map(x=>[...x]),selected,mistakes,hints,seconds,notesMode,done,won,paused,difficulty,gameMode,dailyDate});save('sudoku-mode',{mode:gameMode})}
 function applyState(s){
-  const ok=a=>Array.isArray(a)&&a.length===81;
-  if(!s||!ok(s.solution)||!ok(s.puzzle)||!ok(s.values))return false;
-  solution=s.solution;puzzle=s.puzzle;values=s.values;pencils=Array.from({length:81},(_,i)=>new Set(s.pencils&&s.pencils[i]||[]));
-  selected=Number.isInteger(s.selected)?s.selected:-1;mistakes=s.mistakes||0;hints=s.hints??3;seconds=s.seconds||0;notesMode=!!s.notesMode;done=!!s.done;paused=!!s.paused;
+  const ok=a=>Array.isArray(a)&&a.length===81&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=9);
+  if(!s||!ok(s.solution)||!ok(s.puzzle)||!ok(s.values)||s.solution.some(v=>!v)||s.puzzle.some((v,i)=>v&&(v!==s.solution[i]||s.values[i]!==v)))return false;
+  solution=s.solution;puzzle=s.puzzle;values=s.values;pencils=Array.from({length:81},(_,i)=>new Set(Array.isArray(s.pencils?.[i])?s.pencils[i].filter(n=>Number.isInteger(n)&&n>=1&&n<=9):[]));
+  selected=Number.isInteger(s.selected)&&s.selected>=0&&s.selected<81?s.selected:-1;mistakes=s.mistakes||0;hints=s.hints??3;seconds=s.seconds||0;notesMode=!!s.notesMode;done=!!s.done;paused=!!s.paused;
   won=!!s.won||values.every((v,i)=>v===solution[i]);difficulty=LEVELS.includes(s.difficulty)?s.difficulty:'medium';
   gameMode=s.gameMode==='daily'?'daily':'classic';dailyDate=s.dailyDate||'';history=[];
   if(gameMode==='classic')$('difficulty').value=difficulty;
@@ -215,7 +215,7 @@ function draw(){
     let p=b.querySelector('.pencil');if(p)[...p.children].forEach((s,k)=>s.classList.toggle('hl',settings.highlight&&sel===k+1&&!!s.textContent));
     b.setAttribute('aria-label','Row '+(r+1)+' column '+(c+1)+(v?', '+v:', empty'))}
   for(let n=1;n<=9;n++){let btn=$('numbers').children[n-1],left=9-values.filter((v,i)=>v===n&&v===solution[i]).length;btn.classList.toggle('complete',left<=0);btn.disabled=left<=0;btn.querySelector('small').textContent=left>0?left:''}
-  document.body.classList.toggle('daily',gameMode==='daily');$('daily-pill').textContent='Daily · '+NAMES[difficulty];
+  $('difficulty').setAttribute('aria-label','Difficulty: '+NAMES[difficulty]);document.body.classList.toggle('daily',gameMode==='daily');$('daily-pill').textContent='Daily · '+NAMES[difficulty];
   let m=$('mistakes');if(settings.limit){if(m.children.length!==3)m.innerHTML='<i></i><i></i><i></i>';[...m.children].forEach((d,k)=>d.classList.toggle('on',k<mistakes))}else m.textContent=mistakes+(mistakes===1?' mistake':' mistakes');
   $('hint-count').textContent=hints;$('hint-count').classList.toggle('zero',!hints);
   $('notes').classList.toggle('on',notesMode);$('notes').setAttribute('aria-pressed',notesMode);
@@ -273,7 +273,7 @@ function checkWin(){if(!values.every((v,i)=>v===solution[i]))return false;
   cells.forEach((b,i)=>animate(b,'wave',(Math.abs((i/9|0)-4)+Math.abs(i%9-4))*55));buzz([20,60,20,60,40]);
   $('win-title').textContent=gameMode==='daily'?'Daily solved':'Solved';$('win-time').textContent=fmt(seconds);$('win-detail').textContent=r.detail;
   $('win-record').hidden=!r.record;$('win-record').textContent=r.record||'';setTimeout(()=>{if(won)openOverlay('win-screen')},window.matchMedia('(prefers-reduced-motion: reduce)').matches?900:2500);return true}
-function enter(n){if(paused||done||selected<0||puzzle[selected])return;let b=cells[selected];
+function enter(n){if(!Number.isInteger(n)||n<0||n>9||solution.length!==81||paused||done||selected<0||selected>=81||puzzle[selected])return;let b=cells[selected];
   if(notesMode&&n){snapshot();pencils[selected].has(n)?pencils[selected].delete(n):pencils[selected].add(n);message('');draw();buzz(5);return}
   if(values[selected]===n)return;snapshot();values[selected]=n;pencils[selected].clear();
   if(n&&n!==solution[selected]){mistakes++;message(n+' doesn’t go here',true);buzz(90);draw();animate(b,'shake');animate(b,'pop')}

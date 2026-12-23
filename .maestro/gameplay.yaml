@@ -1,0 +1,152 @@
+appId: com.example.sudoku
+name: Sudoku gameplay, undo, difficulty and persisted hint
+---
+- launchApp:
+    clearState: true
+# There may be Android system overlays before the app enters the UI hierarchy.
+# Dismiss only these identified system dialogs; the app assertion remains mandatory.
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "Viewing full screen|Pixel Launcher isn.t responding|Row .* empty"
+          timeout: 90000
+      - runFlow:
+          when:
+            visible: "Viewing full screen"
+          commands:
+            - tapOn: "Got it"
+            - assertNotVisible: "Viewing full screen"
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn.t responding"
+          commands:
+            - tapOn: "Wait"
+            - assertNotVisible: "Pixel Launcher isn.t responding"
+- extendedWaitUntil:
+    visible: "Row .* empty"
+    timeout: 90000
+- assertVisible: "Sudoku"
+- takeScreenshot: 01-start
+- tapOn:
+    text: "Row .* empty"
+    index: 0
+- tapOn: "Hint.*"
+- extendedWaitUntil:
+    visible: "Hint used. 2 left"
+    timeout: 20000
+- tapOn: "Undo"
+- tapOn: "Hint.*"
+- assertVisible: "Hint used. 2 left"
+- takeScreenshot: 02-hint-undo
+# There may be Android system overlays before the app enters the UI hierarchy.
+# Dismiss only these identified system dialogs; the app assertion remains mandatory.
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "Viewing full screen|Pixel Launcher isn.t responding|Pause"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Viewing full screen"
+          commands:
+            - tapOn: "Got it"
+            - assertNotVisible: "Viewing full screen"
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn.t responding"
+          commands:
+            - tapOn: "Wait"
+            - assertNotVisible: "Pixel Launcher isn.t responding"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
+- tapOn: "Pause"
+- runFlow:
+    when:
+      visible: "Viewing full screen"
+    commands:
+      - tapOn: "Got it"
+      - assertNotVisible: "Viewing full screen"
+      - tapOn: "Pause"
+- runFlow:
+    when:
+      visible: "Pixel Launcher isn.t responding"
+    commands:
+      - tapOn: "Wait"
+      - assertNotVisible: "Pixel Launcher isn.t responding"
+      - runFlow:
+          when:
+            notVisible: "Paused"
+          commands:
+            - tapOn: "Pause"
+# There may be Android system overlays before the app enters the UI hierarchy.
+# Dismiss only these identified system dialogs; the app assertion remains mandatory.
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "Viewing full screen|Pixel Launcher isn.t responding|Paused"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Viewing full screen"
+          commands:
+            - tapOn: "Got it"
+            - assertNotVisible: "Viewing full screen"
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn.t responding"
+          commands:
+            - tapOn: "Wait"
+            - assertNotVisible: "Pixel Launcher isn.t responding"
+- extendedWaitUntil:
+    visible: "Paused"
+    timeout: 30000
+- stopApp
+- launchApp
+# There may be Android system overlays before the app enters the UI hierarchy.
+# Dismiss only these identified system dialogs; the app assertion remains mandatory.
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: "Viewing full screen|Pixel Launcher isn.t responding|Paused"
+          timeout: 60000
+      - runFlow:
+          when:
+            visible: "Viewing full screen"
+          commands:
+            - tapOn: "Got it"
+            - assertNotVisible: "Viewing full screen"
+      - runFlow:
+          when:
+            visible: "Pixel Launcher isn.t responding"
+          commands:
+            - tapOn: "Wait"
+            - assertNotVisible: "Pixel Launcher isn.t responding"
+- extendedWaitUntil:
+    visible: "Paused"
+    timeout: 60000
+- tapOn: "Resume"
+- tapOn: "Hint.*"
+- assertVisible: "Hint used. 1 left"
+- takeScreenshot: 03-persisted-hint
+- tapOn: ".*Difficulty.*Medium.*|Difficulty|Medium"
+- tapOn: "Easy"
+- extendedWaitUntil:
+    visible: "Row .* empty"
+    timeout: 30000
+- assertVisible: "Difficulty: Easy|Easy|.*Difficulty.*Easy.*"
+- takeScreenshot: 04-easy
+- tapOn: "Daily challenge"
+- assertVisible: ".*Day streak.*"
+- tapOn: "Play today.*"
+- extendedWaitUntil:
+    visible: "Row .* empty"
+    timeout: 30000
+- takeScreenshot: 05-daily
+- tapOn: "Daily challenge"
+- tapOn: "Back to classic game"
+- assertVisible: "Row .* empty"
