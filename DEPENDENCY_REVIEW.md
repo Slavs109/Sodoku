@@ -9,3 +9,7 @@ Existing Android Gradle plugin 8.7.3 and Gradle 8.9 retained; reusable security 
 
 ## 1.3 revision
 No new runtime libraries. Wizard 3D projects original mesh geometry in Canvas 2D to avoid WebGL hardware dependency; four chess opponents use bounded cooperative local search on a private chess.js clone. Card motion uses CSS and stable DOM nodes. Development-only Chromium and Playwright tested the mobile UI; not packaged.
+
+
+## 1.4 revision
+The Army 3D view replaces previous fantasy mesh art with six original articulated soldier figures made in Blender 4.3.2 and exported as an 82,489-byte offline JS mesh pack. Blender is authoring-only, not a runtime dependency. CC0 source and provenance in art/army-chess; no third-party assets, SDK, network or paid dependency. Canvas software perspective caches still figures and updates only moving figures; DPR capped for Android. Reduced motion remains supported.
