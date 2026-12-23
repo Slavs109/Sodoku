@@ -6,6 +6,14 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
 - extendedWaitUntil:
     visible: "Row .* empty"
     timeout: 90000
+# Android's one-time immersive-mode tutorial overlays the top controls.
+# Accept it the way a new user does; game assertions below remain mandatory.
+- runFlow:
+    when:
+      visible: "Viewing full screen"
+    commands:
+      - tapOn: "Got it"
+      - assertNotVisible: "Viewing full screen"
 - assertVisible: "Sudoku"
 - takeScreenshot: 01-start
 - tapOn:
@@ -19,10 +27,33 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
 - tapOn: "Hint.*"
 - assertVisible: "Hint used. 2 left"
 - takeScreenshot: 02-hint-undo
+# Android's one-time immersive-mode tutorial overlays the top controls.
+# Accept it the way a new user does; game assertions below remain mandatory.
+- runFlow:
+    when:
+      visible: "Viewing full screen"
+    commands:
+      - tapOn: "Got it"
+      - assertNotVisible: "Viewing full screen"
 - tapOn: "Pause"
+- runFlow:
+    when:
+      visible: "Viewing full screen"
+    commands:
+      - tapOn: "Got it"
+      - assertNotVisible: "Viewing full screen"
+      - tapOn: "Pause"
 - assertVisible: "Paused"
 - stopApp
 - launchApp
+# Android's one-time immersive-mode tutorial overlays the top controls.
+# Accept it the way a new user does; game assertions below remain mandatory.
+- runFlow:
+    when:
+      visible: "Viewing full screen"
+    commands:
+      - tapOn: "Got it"
+      - assertNotVisible: "Viewing full screen"
 - extendedWaitUntil:
     visible: "Paused"
     timeout: 60000
