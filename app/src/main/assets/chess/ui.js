@@ -26,10 +26,11 @@ function svg(p,style=state.pieces){
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}}
 const PROFILE_NAMES={easy:'Apprentice',normal:'Strategist',tactical:'Duelist',expert:'Grand Sorcerer'};
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const v=load(),state={pieces:['classic','modern','monogram'].includes(v.pieces)?v.pieces:'classic',board:['wood','marble','slate','emerald'].includes(v.board)?v.board:'wood',mode:v.mode==='cpu'?'cpu':'local',level:Object.prototype.hasOwnProperty.call(PROFILE_NAMES,v.level)?v.level:'normal',side:v.side==='b'?'b':'w',view:v.view==='wizard'?'wizard':'classic',motion:v.motion!==false,flip:v.flip===true};
+const v=load(),state={pieces:['classic','modern','monogram'].includes(v.pieces)?v.pieces:'classic',board:['wood','marble','slate','emerald'].includes(v.board)?v.board:'wood',mode:v.mode==='cpu'?'cpu':'local',level:Object.prototype.hasOwnProperty.call(PROFILE_NAMES,v.level)?v.level:'normal',side:v.side==='b'?'b':'w',view:(v.view==='wizard'||v.view==='army')?'army':'classic',motion:v.motion!==false,flip:v.flip===true};
 let game=api.restore(v.moves),selected=null,suggestion=null,pending=null,active=false,task=0,thinking=false,searchController=null,wizard=null;
 function onCpuTurn(){return state.mode==='cpu'&&game.turn()!==state.side}
 function disposeWizard(){if(wizard){wizard.destroy();wizard=null}}
+function fallbackArmy(){disposeWizard();state.view='classic';save();$('chess-grid').hidden=false;$('chess-wizard').hidden=true;$('chess-motion-label').hidden=true;$('chess-2d').setAttribute('aria-pressed','true');$('chess-3d').setAttribute('aria-pressed','false');$('chess-pieces').disabled=false;$('chess-wizard-note').hidden=false;$('chess-wizard-note').textContent='Army 3D couldn’t render. Classic 2D active. Tap Army 3D to retry.';}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({...state,moves:game.history()}))}catch{}}
 function render(animation=null){
   const grid=$('chess-grid');grid.dataset.board=state.board;grid.replaceChildren();
@@ -42,18 +43,18 @@ function render(animation=null){
     if(p)b.innerHTML=svg(p);if(fi===0)b.insertAdjacentHTML('beforeend','<span class="ch-coord ch-rank" aria-hidden="true">'+ranks[ri]+'</span>');if(ri===7)b.insertAdjacentHTML('beforeend','<span class="ch-coord ch-file" aria-hidden="true">'+files[fi]+'</span>');
     b.onclick=()=>click(sq);grid.append(b);
   }
-  const viewing=state.view==='wizard';grid.hidden=viewing;
+  const viewing=state.view==='army';grid.hidden=viewing;
   $('chess-wizard').hidden=!viewing;$('chess-motion-label').hidden=!viewing;
   $('chess-2d').setAttribute('aria-pressed',String(!viewing));$('chess-3d').setAttribute('aria-pressed',String(viewing));
   $('chess-motion').checked=state.motion;$('chess-pieces').disabled=viewing;
   $('chess-wizard-note').hidden=true;
   if(viewing&&active){
     try{
-      if(!wizard)wizard=window.WizardChess3D.create($('chess-wizard'),{onSquare:click});
+      if(!wizard)wizard=window.WizardChess3D.create($('chess-wizard'),{onSquare:click,onError:fallbackArmy});
       if(!wizard)throw Error('3D renderer unavailable');
-      let check=null;if(game.inCheck()){for(const row of game.board())for(const p of row)if(p&&p.type==='k'&&p.color===game.turn())check=p.square;}
-      if(wizard.render({board:game.board(),flipped:state.flip,selected,legal:[...allowed],last:suggestion||last,check,theme:state.board,animate:state.motion&&!reduceMotion.matches,animation:state.motion&&!reduceMotion.matches?animation:null})===false)throw Error('3D renderer unavailable');
-    }catch(e){disposeWizard();grid.hidden=false;$('chess-wizard').hidden=true;$('chess-wizard-note').hidden=false;$('chess-wizard-note').textContent='3D isn’t available here. Switch to Classic 2D to continue.';}
+      const capture=game.history({verbose:true}).filter(m=>m.captured).slice(-1)[0];let check=null;if(game.inCheck()){for(const row of game.board())for(const p of row)if(p&&p.type==='k'&&p.color===game.turn())check=p.square;}
+      if(wizard.render({board:game.board(),flipped:state.flip,selected,legal:[...allowed],last:suggestion||last,check,theme:state.board,battle:capture?capture.from+' captures '+capture.to:null,animate:state.motion&&!reduceMotion.matches,animation:state.motion&&!reduceMotion.matches?animation:null})===false)throw Error('3D renderer unavailable');
+    }catch(e){fallbackArmy();}
   }else disposeWizard();
   $('chess-status').textContent=thinking?'Computer thinking…':api.status(game);
   $('chess-mode').textContent=state.mode==='cpu'?'vs '+PROFILE_NAMES[state.level]:'Two players';
@@ -83,11 +84,11 @@ function schedule(){
   thinking=false;searchController=null;selected=null;suggestion=null;
   let played=null;if(move&&onCpuTurn()&&!game.isGameOver())played=game.move(move);
   save();render(played);
- },state.view==='wizard'&&state.motion&&!reduceMotion.matches?850:120);
+ },state.view==='army'&&state.motion&&!reduceMotion.matches?1450:120);
 }
 function apply(move){const played=game.move(move);selected=null;suggestion=null;pending=null;$('chess-promote').hidden=true;save();render(played);schedule()}
 function click(sq){
- if(!active||thinking||game.isGameOver()||onCpuTurn())return;
+ if(!active||thinking||game.isGameOver()||onCpuTurn()||(state.view==='army'&&wizard?.isAnimating?.()))return;
  if(selected===sq){selected=null;render();return}
  if(selected){
    const possible=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);
@@ -111,7 +112,7 @@ function close(){
 }
 $('chess-back').onclick=close;
 $('chess-2d').onclick=()=>{state.view='classic';save();render()};
-$('chess-3d').onclick=()=>{state.view='wizard';save();render()};
+$('chess-3d').onclick=()=>{state.view='army';save();render()};
 $('chess-motion').onchange=e=>{state.motion=e.target.checked;save();render()};
 $('chess-pieces').onchange=e=>{state.pieces=e.target.value;save();render()};
 $('chess-theme').onchange=e=>{state.board=e.target.value;save();render()};
@@ -125,8 +126,9 @@ function updateOpponentFields(mode){$('chess-level-label').hidden=mode!=='cpu';$
 $('chess-new').onclick=()=>{$('chess-opponent').value=state.mode;$('chess-level').value=state.level;$('chess-side').value=state.side;updateOpponentFields(state.mode);$('chess-new-dialog').hidden=false};
 $('chess-opponent').onchange=e=>updateOpponentFields(e.target.value);
 $('chess-new-cancel').onclick=()=>{$('chess-new-dialog').hidden=true};
-$('chess-new-start').onclick=()=>{cancelCPU();state.mode=$('chess-opponent').value;state.level=$('chess-level').value;state.side=$('chess-side').value;if(state.mode==='cpu')state.flip=state.side==='b';game=new api.Chess();selected=null;suggestion=null;closeDialogs();save();render();schedule()};
+$('chess-new-start').onclick=()=>{cancelCPU();state.mode=$('chess-opponent').value;state.level=$('chess-level').value;state.side=$('chess-side').value;if(state.mode==='cpu')state.flip=state.side==='b';disposeWizard();game=new api.Chess();selected=null;suggestion=null;closeDialogs();save();render();schedule()};
 $('chess-promote-cancel').onclick=()=>{$('chess-promote').hidden=true;pending=null};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelCPU();save()}else if(active){render();schedule()}});
 window.ArcadeChessUI={open,close};
 })();
+

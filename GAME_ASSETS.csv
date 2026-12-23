@@ -12,4 +12,6 @@ Asset,Path,Source,License,SHA256,Embedded copyright
 "Card faces, backs, table art","app/src/main/assets/arcade/cards","Original procedural CSS and text","Original project assets","",""
 "Grid puzzles","app/src/main/assets/arcade/puzzles","Original generated nonogram patterns and CSS","Original project assets","",""
 "Pinball illustration/table","app/src/main/assets/arcade/pinball","Original procedural Canvas graphics","Original project assets","",""
-"Original wizard 3D geometry and animations","app/src/main/assets/chess/wizard3d.js","Project-authored 3D mesh vertices, Canvas perspective projection, stars and capture animation","Original project assets","",""
+"Army chess Blender model meshes","app/src/main/assets/chess/army-models.js","Original models authored in Blender 4.3.2; reproducible source art/army-chess/create-army-models.py","CC0-1.0","757c6b6dde51d43926aa76b993bdb9102018dbda3acf440d754fb61916b4f424",""
+"Army chess 3D renderer and animations","app/src/main/assets/chess/wizard3d.js","Original Canvas perspective projection, articulated pose animation and close-up battle scene","Original project assets","",""
+

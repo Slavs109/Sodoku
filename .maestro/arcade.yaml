@@ -1,5 +1,5 @@
 appId: com.example.sudoku
-name: Offline arcade navigation, 2D and 3D chess, AI, cards, puzzles and pinball
+name: Offline arcade navigation, 2D and Army 3D chess combat, AI, cards, puzzles and pinball
 ---
 - launchApp:
     clearState: true
@@ -42,7 +42,7 @@ name: Offline arcade navigation, 2D and 3D chess, AI, cards, puzzles and pinball
 - assertVisible: "e4 White pawn"
 - tapOn: "Undo move"
 - assertVisible: "e2 White pawn"
-- tapOn: "Wizard 3D"
+- tapOn: "Army 3D"
 - extendedWaitUntil:
     visible: "3D board ready"
     timeout: 30000
@@ -50,21 +50,51 @@ name: Offline arcade navigation, 2D and 3D chess, AI, cards, puzzles and pinball
 - tapOn: "e4 empty"
 - assertVisible: "e4 White pawn"
 - assertVisible: "Black to move"
-- takeScreenshot: wizard-chess
+- takeScreenshot: army-chess
+- extendedWaitUntil:
+    visible: "3D board ready"
+    timeout: 30000
+- tapOn: "d7 Black pawn"
+- tapOn: "d5 empty"
+- assertVisible: "d5 Black pawn"
+- assertVisible: "White to move"
+- extendedWaitUntil:
+    visible: "3D board ready"
+    timeout: 30000
+- tapOn: "e4 White pawn"
+- tapOn: "d5 Black pawn"
+- extendedWaitUntil:
+    visible: "Last battle: e4 captures d5"
+    timeout: 30000
+- assertVisible: "d5 White pawn"
+- assertVisible: "Black to move"
+- takeScreenshot: army-chess-capture
 - tapOn: "Classic 2D"
+- assertVisible: "d5 White pawn"
+- tapOn: "Undo move"
 - assertVisible: "e4 White pawn"
+- assertVisible: "d5 Black pawn"
+- tapOn: "Undo move"
 - tapOn: "Undo move"
 - assertVisible: "e2 White pawn"
+- assertVisible: "d7 Black pawn"
 - tapOn: "New game"
 - tapOn: "Chess opponent.*|.*Two players.*"
 - tapOn: "Computer opponent"
 - tapOn: "AI difficulty.*|.*Strategist.*"
 - tapOn: "Apprentice.*"
 - tapOn: "Start game"
+- tapOn: "Army 3D"
+- extendedWaitUntil:
+    visible: "3D board ready"
+    timeout: 30000
 - tapOn: "e2 White pawn"
 - tapOn: "e4 empty"
 - extendedWaitUntil:
     visible: "White to move.*"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "3D board ready"
     timeout: 30000
 - assertVisible: ".*Apprentice.*"
 - assertVisible: '.*Move history: 1\. e4 \S+.*'
@@ -123,3 +153,4 @@ name: Offline arcade navigation, 2D and 3D chess, AI, cards, puzzles and pinball
 - tapOn: "Back to arcade"
 - tapOn: "Back to Sudoku"
 - assertVisible: "Row .* empty"
+

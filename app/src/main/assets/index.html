@@ -122,7 +122,7 @@ label.setting{display:flex;justify-content:space-between;align-items:center;gap:
 <header><h1>Mini Arcade</h1><button id="arcade-back" class="btn" aria-label="Back to Sudoku">‹ Sudoku</button></header>
 <div class="arcade-banner"><h2>Play anywhere</h2><p>Six classic games. No internet, no ads. Just play.</p></div>
 <div class="arcade-list">
-<button class="arcade-card" data-play="chess" aria-label="Play chess"><span class="game-icon" aria-hidden="true">♞</span><strong>Chess</strong><small>2D + fantasy 3D</small></button>
+<button class="arcade-card" data-play="chess" aria-label="Play chess"><span class="game-icon" aria-hidden="true">♞</span><strong>Chess</strong><small>2D + Army 3D</small></button>
 <button class="arcade-card" data-play="blackjack" aria-label="Play Blackjack"><span class="game-icon" aria-hidden="true">♦</span><strong>Blackjack</strong><small>Virtual chips</small></button>
 <button class="arcade-card" data-play="holdem" aria-label="Play Texas Hold'em"><span class="game-icon" aria-hidden="true">♠</span><strong>Texas Hold’em</strong><small>Virtual chips</small></button>
 <button class="arcade-card" data-play="nonograms" aria-label="Play nonograms"><span class="game-icon" aria-hidden="true">▦</span><strong>Nonograms</strong><small>Picture logic</small></button>
@@ -132,13 +132,13 @@ label.setting{display:flex;justify-content:space-between;align-items:center;gap:
 <main id="chess-screen" hidden>
   <div class="ch-top"><button class="btn" id="chess-back" aria-label="Back to arcade">‹ Arcade</button><h1 class="ch-wordmark">Chess</h1><button class="btn primary" id="chess-new">New game</button></div>
   <div class="ch-meta"><strong id="chess-status" role="status" aria-live="polite">White to move</strong><small id="chess-mode">Two players</small></div>
-  <div class="ch-view-controls" aria-label="Chess display mode"><button class="ch-view-btn" id="chess-2d" aria-label="Classic 2D" aria-pressed="true">Classic 2D</button><button class="ch-view-btn" id="chess-3d" aria-label="Wizard 3D" aria-pressed="false">✦ Wizard 3D</button><label class="ch-motion" id="chess-motion-label" hidden><input type="checkbox" id="chess-motion" checked aria-label="Animate chess pieces"> Motion</label></div>
+  <div class="ch-view-controls" aria-label="Chess display mode"><button class="ch-view-btn" id="chess-2d" aria-label="Classic 2D" aria-pressed="true">Classic 2D</button><button class="ch-view-btn" id="chess-3d" aria-label="Army 3D" aria-pressed="false">◆ Army 3D</button><label class="ch-motion" id="chess-motion-label" hidden><input type="checkbox" id="chess-motion" checked aria-label="Animate chess pieces"> Motion</label></div>
   <div class="ch-styles">
     <label>Piece style<select id="chess-pieces" aria-label="Piece style"><option value="classic">Classic</option><option value="modern">Modern</option><option value="monogram">Monogram</option></select></label>
     <label>Board style<select id="chess-theme" aria-label="Board style"><option value="wood">Walnut</option><option value="marble">Marble</option><option value="slate">Midnight</option><option value="emerald">Emerald</option></select></label>
   </div>
   <div id="chess-grid" aria-label="Chess board"></div>
-  <div id="chess-wizard" hidden aria-label="Wizard 3D chess board"></div>
+  <div id="chess-wizard" hidden aria-label="Army 3D chess board"></div>
   <p class="ch-wizard-note" id="chess-wizard-note" hidden role="status"></p>
   <div class="ch-controls"><button class="btn" id="chess-undo">Undo move</button><button class="btn" id="chess-flip">Flip board</button><button class="btn" id="chess-hint">Suggest move</button></div>
   <div class="ch-moves" id="chess-history" aria-label="Move history">No moves yet</div>
@@ -371,4 +371,5 @@ let mode=load('sudoku-mode',{}).mode;
 document.fonts.ready.then(()=>{if(!applyState(load(mode==='daily'?'sudoku-daily':'sudoku-save',null))){gameMode='classic';generate($('difficulty').value);reset()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!done&&solution.length&&!document.body.classList.contains('playing-chess')){paused=true;showPause();store()}});
 setInterval(()=>{if(!done&&!paused&&!overlayOpen()&&solution.length&&!document.body.classList.contains('playing-chess')){seconds++;$('time').textContent=fmt(seconds);store()}},1000);
-})();</script><script src="chess/vendor.js"></script><script src="chess/logic.js"></script><script src="chess/wizard3d.js"></script><script src="chess/ui.js"></script><script src="arcade/hub.js"></script></body></html>
+})();</script><script src="chess/vendor.js"></script><script src="chess/logic.js"></script><script src="chess/army-models.js"></script><script src="chess/wizard3d.js"></script><script src="chess/ui.js"></script><script src="arcade/hub.js"></script></body></html>
+
