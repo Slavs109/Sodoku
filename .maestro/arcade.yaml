@@ -100,6 +100,8 @@ name: Offline arcade navigation, chess, cards, puzzles and pinball
     visible: "Ready to launch"
     timeout: 30000
 - tapOn: "Launch ball"
+# Real launch must visibly leave the initial ready state, even if a ball drains between taps.
+- assertVisible: "Ball in play|Bumper .*|Star target .*|Star bonus .*|Ball drained · launch again"
 - tapOn: "Pause game"
 - assertVisible: "Paused"
 - takeScreenshot: arcade-pinball
