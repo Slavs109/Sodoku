@@ -1,5 +1,5 @@
 appId: com.example.sudoku
-name: Offline arcade navigation, chess, cards, puzzles and pinball
+name: Offline arcade navigation, 2D and 3D chess, AI, cards, puzzles and pinball
 ---
 - launchApp:
     clearState: true
@@ -26,6 +26,7 @@ name: Offline arcade navigation, chess, cards, puzzles and pinball
     timeout: 90000
 - tapOn: "Open arcade"
 - assertVisible: "Mini Arcade"
+- assertNotVisible: "Play Minesweeper"
 - takeScreenshot: arcade-menu
 - tapOn: "Play chess"
 - extendedWaitUntil:
@@ -41,6 +42,33 @@ name: Offline arcade navigation, chess, cards, puzzles and pinball
 - assertVisible: "e4 White pawn"
 - tapOn: "Undo move"
 - assertVisible: "e2 White pawn"
+- tapOn: "Wizard 3D"
+- extendedWaitUntil:
+    visible: "3D board ready"
+    timeout: 30000
+- tapOn: "e2 White pawn"
+- tapOn: "e4 empty"
+- assertVisible: "e4 White pawn"
+- assertVisible: "Black to move"
+- takeScreenshot: wizard-chess
+- tapOn: "Classic 2D"
+- assertVisible: "e4 White pawn"
+- tapOn: "Undo move"
+- assertVisible: "e2 White pawn"
+- tapOn: "New game"
+- tapOn: "Chess opponent.*|.*Two players.*"
+- tapOn: "Computer opponent"
+- tapOn: "AI difficulty.*|.*Strategist.*"
+- tapOn: "Apprentice.*"
+- tapOn: "Start game"
+- tapOn: "e2 White pawn"
+- tapOn: "e4 empty"
+- extendedWaitUntil:
+    visible: "White to move.*"
+    timeout: 30000
+- assertVisible: ".*Apprentice.*"
+- assertVisible: ".*1. e4 .*"
+- takeScreenshot: chess-opponent
 - tapOn: "Back to arcade"
 - tapOn: "Play Blackjack"
 - extendedWaitUntil:
@@ -78,22 +106,6 @@ name: Offline arcade navigation, chess, cards, puzzles and pinball
 - tapOn: "Undo"
 - assertVisible: "Nonogram row 1 column 1, unmarked"
 - takeScreenshot: arcade-nonogram
-- tapOn: "Back to arcade"
-- tapOn: "Play Minesweeper"
-- extendedWaitUntil:
-    visible: "Minefield row 1 column 1, covered"
-    timeout: 30000
-- tapOn: "Flag"
-- tapOn: "Minefield row 1 column 1, covered"
-- assertVisible: "Minefield row 1 column 1, flagged"
-- tapOn: "Back to arcade"
-- tapOn: "Play Minesweeper"
-- assertVisible: "Minefield row 1 column 1, flagged"
-- tapOn: "Minefield row 1 column 1, flagged"
-- tapOn: "Reveal"
-- tapOn: "Minefield row 1 column 1, covered"
-- assertVisible: "Minefield row 1 column 1, empty"
-- takeScreenshot: arcade-minesweeper
 - tapOn: "Back to arcade"
 - tapOn: "Play pinball"
 - extendedWaitUntil:

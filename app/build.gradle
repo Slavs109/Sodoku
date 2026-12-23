@@ -3,7 +3,7 @@ plugins {
 }
 
 def buildCode = (System.getenv('VERSION_CODE') ?: System.getenv('SUDOKU_VERSION_CODE') ?: '1').toInteger()
-def buildName = "1.2.${buildCode}"
+def buildName = "1.3.${buildCode}"
 
 android {
     namespace = 'com.example.sudoku'

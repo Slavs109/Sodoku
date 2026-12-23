@@ -1,6 +1,6 @@
 (()=>{
 const $=id=>document.getElementById(id),sudoku=$('sudoku-screen'),menu=$('arcade-menu'),frameView=$('arcade-frame-view'),frame=$('arcade-frame');
-const games={blackjack:['Blackjack','cards/blackjack.html'],holdem:['Texas Hold’em','cards/holdem.html'],nonograms:['Nonograms','puzzles/nonograms.html'],minesweeper:['Minesweeper','puzzles/minesweeper.html'],pinball:['Pinball','pinball/pinball.html']};
+const games={blackjack:['Blackjack','cards/blackjack.html'],holdem:['Texas Hold’em','cards/holdem.html'],nonograms:['Nonograms','puzzles/nonograms.html'],pinball:['Pinball','pinball/pinball.html']};
 function open(){
  document.body.classList.add('playing-chess');sudoku.hidden=true;menu.hidden=false;frameView.hidden=true;frame.removeAttribute('src');$('chess-screen').hidden=true;
 }
