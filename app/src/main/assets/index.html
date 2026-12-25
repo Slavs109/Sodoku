@@ -170,12 +170,13 @@ label.setting{display:flex;justify-content:space-between;align-items:center;gap:
 <label class="setting"><span>Smart notes<small>Placing a number removes it from notes in the same row, column and box</small></span><input type="checkbox" class="switch" id="s-autoclear"></label>
 <label class="setting"><span>Smart Auto-Complete</span><input type="checkbox" class="switch" id="s-smartcomplete"></label><label class="setting"><span>Vibration</span><input type="checkbox" class="switch" id="s-haptics"></label>
 <button class="btn primary close">Done</button></div></div>
-<script>
+<script src="arcade/town/progression-core.js"></script><script>
 (()=>{'use strict';const $=id=>document.getElementById(id);
 const LEVELS=['easy','medium','hard','expert','master'],NAMES={easy:'Easy',medium:'Medium',hard:'Hard',expert:'Expert',master:'Master'};
 const DAILY_LEVELS=['hard','easy','easy','medium','medium','hard','expert']; // Sunday..Saturday
-function load(k,d){try{let v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const profileSuffix=()=>{let id=window.PuzzleProgress?.active()?.id;return id&&id!=='default'?':'+id:''};
+function load(k,d){try{let v=JSON.parse(localStorage.getItem(k+profileSuffix()));return v&&typeof v==='object'?v:d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k+profileSuffix(),JSON.stringify(v))}catch(e){}}
 let settings=Object.assign({theme:'system',font:'atkinson',limit:true,timer:true,highlight:true,autoclear:true,haptics:true,smartcomplete:true},load('sudoku-settings',{}));
 if(settings.theme==='dark')settings.theme='midnight';if(settings.theme==='light')settings.theme='porcelain';
 const THEMES=[['system','Match phone','#0d1a2e','#eef1f6'],['midnight','Midnight & Brass','#0d1a2e','#d9b26a'],['graphite','Graphite & Teal','#1f2328','#6fdccb'],['plum','Dusk Plum','#251d2e','#f4a9c6'],['porcelain','Porcelain & Cobalt','#ffffff','#1f5fd1'],['sage','Sage Garden','#fbfcf9','#2c7a49'],['contrast','High contrast','#000000','#ffd84d']];
@@ -183,7 +184,7 @@ const FONTS=[['atkinson','Atkinson Hyperlegible','Atkinson'],['lexend','Lexend',
 let stats=load('sudoku-stats',{});
 let daily=Object.assign({last:'',streak:0,best:0,done:{}},load('sudoku-daily-log',{}));
 let solution=[],puzzle=[],values=[],pencils=[],selected=-1,mistakes=0,hints=3,seconds=0,notesMode=false,done=false,won=false,paused=false,history=[],difficulty='medium',gameMode='classic',dailyDate='';
-let rand=Math.random;const cells=[];
+let rand=Math.random;const cells=[];let challengeSeed=null;
 
 /* ---------- helpers ---------- */
 const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -206,7 +207,7 @@ function countSolutions(a,limit=2){let best=-1,opts;for(let i=0;i<81;i++)if(!a[i
 function generate(level,rng){rand=rng||Math.random;difficulty=level;solution=Array(81).fill(0);solve(solution,true);puzzle=solution.slice();let target={easy:38,medium:47,hard:53,expert:56,master:58}[level],removed=0;for(let i of shuffle([...Array(81).keys()])){if(removed>=target)break;let old=puzzle[i];puzzle[i]=0;if(countSolutions(puzzle.slice())!==1)puzzle[i]=old;else removed++}rand=Math.random}
 
 /* ---------- save / restore ---------- */
-function store(){save(gameMode==='daily'?'sudoku-daily':'sudoku-save',{solution,puzzle,values,pencils:pencils.map(x=>[...x]),selected,mistakes,hints,seconds,notesMode,done,won,paused,difficulty,gameMode,dailyDate});save('sudoku-mode',{mode:gameMode})}
+function store(){save(challengeSeed!==null?'sudoku-challenge-'+challengeSeed:gameMode==='daily'?'sudoku-daily':'sudoku-save',{solution,puzzle,values,pencils:pencils.map(x=>[...x]),selected,mistakes,hints,seconds,notesMode,done,won,paused,difficulty,gameMode,dailyDate});if(challengeSeed===null)save('sudoku-mode',{mode:gameMode})}
 function applyState(s){
   const ok=a=>Array.isArray(a)&&a.length===81&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=9);
   if(!s||!ok(s.solution)||!ok(s.puzzle)||!ok(s.values)||s.solution.some(v=>!v)||s.puzzle.some((v,i)=>v&&(v!==s.solution[i]||s.values[i]!==v)))return false;
@@ -304,7 +305,7 @@ function fireworks(){
   requestAnimationFrame(frame);
 }
 function checkWin(){if(!values.every((v,i)=>v===solution[i]))return false;
-  done=true;won=true;selected=-1;message('');let r=recordWin();draw();fireworks();
+  done=true;won=true;selected=-1;message('');window.PuzzleProgress?.award('classic',Math.max(50,1000-seconds-20*mistakes),gameMode==='daily'?'classic-daily-'+dailyDate:'classic-'+puzzle.join(''));let r=recordWin();draw();fireworks();
   cells.forEach((b,i)=>animate(b,'wave',(Math.abs((i/9|0)-4)+Math.abs(i%9-4))*55));buzz([20,60,20,60,40]);
   $('win-title').textContent=gameMode==='daily'?'Daily solved':'Solved';$('win-time').textContent=fmt(seconds);$('win-detail').textContent=r.detail;
   $('win-record').hidden=!r.record;$('win-record').textContent=r.record||'';setTimeout(()=>{if(won)openOverlay('win-screen')},window.matchMedia('(prefers-reduced-motion: reduce)').matches?900:2500);return true}
@@ -316,11 +317,13 @@ function enter(n){if(!Number.isInteger(n)||n<0||n>9||solution.length!==81||pause
   if(settings.limit&&mistakes>=3){done=true;message('Three mistakes. Undo the last move or start again.',true);draw()}else checkWin()}
 function autoNotes(){if(paused||done)return;snapshot();let filled=[];for(let i=0;i<81;i++)if(!values[i]){pencils[i]=new Set(candidates(values,i));filled.push(i)}message(filled.length?'Notes added to every empty square':'');draw();filled.forEach(i=>animate(cells[i],'pop'));buzz(10)}
 function reset(){values=puzzle.slice();pencils=Array.from({length:81},()=>new Set);selected=-1;mistakes=0;hints=3;seconds=0;notesMode=false;done=false;won=false;paused=false;history=[];closeOverlays();$('pause-screen').classList.remove('show');message(gameMode==='daily'?'Today’s puzzle is the same for every player':'');draw();intro()}
-function fresh(){recordAbandon();gameMode='classic';dailyDate='';generate($('difficulty').value);reset()}
-function startDaily(replay=false){let t=dayKey();store(); // classic and daily games have separate save slots, so switching never loses progress
+window.PuzzleClassicChallenge=seed=>{if(solution.length)store();challengeSeed=seed>>>0;let prior=load('sudoku-challenge-'+challengeSeed,null);if(prior&&applyState(prior))return;gameMode='classic';dailyDate='';generate($('difficulty').value,seeded(challengeSeed));reset()};
+window.PuzzleClassicReturn=()=>{if(challengeSeed!==null){store();challengeSeed=null;backToClassic()}};
+function fresh(){recordAbandon();challengeSeed=null;gameMode='classic';dailyDate='';generate($('difficulty').value);reset()}
+function startDaily(replay=false){let t=dayKey();store();challengeSeed=null; // classic and daily games have separate save slots, so switching never loses progress
   if(!replay&&applyState(load('sudoku-daily',null))&&gameMode==='daily'&&dailyDate===t)return;
   gameMode='daily';dailyDate=t;generate(dailyLevel(t),seeded(hash('sudoku-daily-'+t)));reset()}
-function backToClassic(){let s=load('sudoku-save',null);if(!(s&&applyState(Object.assign(s,{gameMode:'classic'})))){gameMode='classic';dailyDate='';generate($('difficulty').value);reset()}}
+function backToClassic(){challengeSeed=null;let s=load('sudoku-save',null);if(!(s&&applyState(Object.assign(s,{gameMode:'classic'})))){gameMode='classic';dailyDate='';generate($('difficulty').value);reset()}}
 
 /* ---------- overlays ---------- */
 const overlayOpen=()=>!!document.querySelector('.overlay.show');
@@ -348,7 +351,7 @@ function applyTheme(){let t=settings.theme==='system'?(matchMedia('(prefers-colo
 buildBoard();
 for(let n=1;n<=9;n++){let b=document.createElement('button');b.innerHTML='<b>'+n+'</b><small></small>';b.setAttribute('aria-label','Enter '+n);b.onclick=()=>enter(n);$('numbers').append(b)}
 $('erase').onclick=()=>enter(0);$('notes').onclick=()=>{notesMode=!notesMode;draw();buzz(5)};$('autonotes').onclick=autoNotes;
-$('hint').onclick=()=>{if(done||paused)return;if(!hints){message('No hints left for this puzzle');return}let i=selected>=0&&!puzzle[selected]&&values[selected]!==solution[selected]?selected:values.findIndex((v,j)=>!puzzle[j]&&v!==solution[j]);if(i<0)return;snapshot();selected=i;values[i]=solution[i];pencils[i].clear();if(settings.autoclear)for(let p of peers(i))pencils[p].delete(solution[i]);hints--;message('Hint used. '+(hints?hints+' left':'No hints left'));draw();animate(cells[i],'pop');animate(cells[i],'flash');celebrateUnits(i);checkWin()};
+$('hint').onclick=()=>{if(done||paused)return;if(!hints){message('No hints left for this puzzle');return}let i=selected>=0&&!puzzle[selected]&&values[selected]!==solution[selected]?selected:values.findIndex((v,j)=>!puzzle[j]&&v!==solution[j]);if(i<0)return;snapshot();selected=i;values[i]=solution[i];pencils[i].clear();if(settings.autoclear)for(let p of peers(i))pencils[p].delete(solution[i]);hints--;message('Hint used: row '+(Math.floor(i/9)+1)+', column '+(i%9+1)+' is '+solution[i]+'. It must fit its row, column and 3×3 box. '+(hints?hints+' left':'No hints left'));draw();animate(cells[i],'pop');animate(cells[i],'flash');celebrateUnits(i);checkWin()};
 $('undo').onclick=()=>{if(paused||won)return;let h=history.pop();if(!h){message('Nothing to undo');return}values=h.values;pencils=h.pencils.map(x=>new Set(x));mistakes=h.mistakes;hints=h.hints;done=false;message('');draw();if(selected>=0)animate(cells[selected],'pop')};
 $('new').onclick=fresh;$('restart').onclick=()=>{recordAbandon();reset()};$('difficulty').onchange=fresh;
 $('pause').onclick=()=>{if(done)return;paused=true;showPause();store()};$('resume').onclick=resume;
@@ -371,5 +374,5 @@ let mode=load('sudoku-mode',{}).mode;
 document.fonts.ready.then(()=>{if(!applyState(load(mode==='daily'?'sudoku-daily':'sudoku-save',null))){gameMode='classic';generate($('difficulty').value);reset()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!done&&solution.length&&!document.body.classList.contains('playing-chess')){paused=true;showPause();store()}});
 setInterval(()=>{if(!done&&!paused&&!overlayOpen()&&solution.length&&!document.body.classList.contains('playing-chess')){seconds++;$('time').textContent=fmt(seconds);store()}},1000);
-})();</script><script src="chess/vendor.js"></script><script src="chess/logic.js"></script><script src="chess/army-models.js"></script><script src="chess/wizard3d.js"></script><script src="chess/ui.js"></script><script src="arcade/hub.js"></script></body></html>
+})();</script><script src="chess/vendor.js"></script><script src="chess/logic.js"></script><script src="chess/army-models.js"></script><script src="chess/wizard3d.js"></script><script src="chess/ui.js"></script><script src="arcade/hub.js"></script><script src="arcade/legacy-localization.js"></script><script src="arcade/feedback.js"></script></body></html>
 

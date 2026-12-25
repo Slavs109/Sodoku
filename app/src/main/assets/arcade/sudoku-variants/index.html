@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sudoku Studio</title><link rel="stylesheet" href="variants.css"></head><body><main>
+<header><span class="eyebrow" id="district">PAPER TOWN • SUDOKU HALL</span><h1 id="title">Sudoku</h1><p id="rules"></p></header>
+<div class="settings"><label><span id="difficulty-label">Difficulty</span><select id="difficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label><label hidden id="size-label"><span id="size-caption">Grid</span><select id="size"><option value="4">4 × 4</option><option value="6">6 × 6</option></select></label><button id="new">New puzzle</button><button id="daily">Daily</button></div>
+<section class="score"><span id="progress"></span><span id="mistakes"></span><label><input type="checkbox" id="mistake-mode" checked><span id="mistake-label">Flag errors</span></label></section>
+<div id="boards" hidden aria-label="Samurai board selection"></div><button id="zoom" hidden aria-pressed="false">Large grid</button>
+<section class="paper" id="paper" aria-label="Sudoku puzzle"><div id="board" role="grid"></div></section>
+<div role="status" aria-live="polite" id="status"></div>
+<div id="keys" aria-label="Number keypad"></div>
+<div class="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="hint">Hint</button><button id="explain">Explain</button></div>
+</main><script src="engine.js"></script><script src="ui.js"></script><script src="../feedback.js"></script></body></html>

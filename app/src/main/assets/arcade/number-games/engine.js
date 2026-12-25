@@ -1,0 +1,31 @@
+/* Original number-game rules, no external dependencies. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.NumberGames=api;})(globalThis,()=>{
+'use strict';
+const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const range=n=>Array.from({length:n},(_,i)=>i);
+const sum=a=>a.reduce((s,n)=>s+n,0);
+const latin=(n,r)=>{const rows=shuffle(range(n),r),cols=shuffle(range(n),r),nums=shuffle(range(n).map(i=>i+1),r);return rows.flatMap(i=>cols.map(j=>nums[(i+j)%n]));};
+const cageValid=(c,values)=>{const a=c.cells.map(i=>values[i]);if(a.some(x=>!x))return true;switch(c.op){case '=':return a[0]===c.target;case '+':return sum(a)===c.target;case '×':return a.reduce((p,x)=>p*x,1)===c.target;case '−':return Math.abs(a[0]-a[1])===c.target;case '÷':return Math.max(...a)===Math.min(...a)*c.target;default:return false;}};
+function kenken(n,seed){const r=rng(seed),solution=latin(n,r),remaining=new Set(range(n*n)),cages=[];while(remaining.size){const i=remaining.values().next().value;remaining.delete(i);const neigh=[i%n<n-1?i+1:-1,i+n].filter(x=>remaining.has(x));const cells=[i];if(neigh.length&&r()<.83){let j=neigh[Math.floor(r()*neigh.length)];cells.push(j);remaining.delete(j);}if(cells.length===1)cages.push({cells,op:'=',target:solution[i]});else{let [a,b]=cells.map(x=>solution[x]),ops=['+','×','−'];if(Math.max(a,b)%Math.min(a,b)===0)ops.push('÷');const op=ops[Math.floor(r()*ops.length)],target=op==='+'?a+b:op==='×'?a*b:op==='−'?Math.abs(a-b):Math.max(a,b)/Math.min(a,b);cages.push({cells,op,target});}}
+return {n,solution,cages,givens:solution.map((v,i)=>cages.some(c=>c.cells.length===1&&c.cells[0]===i)?v:0)};}
+function kenValid(p,values,full=false){if(values.length!==p.n*p.n||(full&&values.includes(0)))return false;for(let i=0;i<p.n;i++){for(const line of [range(p.n).map(j=>values[i*p.n+j]),range(p.n).map(j=>values[j*p.n+i])]){const a=line.filter(Boolean);if(a.some(v=>!Number.isInteger(v)||v<1||v>p.n)||new Set(a).size!==a.length)return false;}}return p.cages.every(c=>cageValid(c,values));}
+// Real across/down sum runs, clues on black cells. Latin values make each run nonrepeating.
+function kakuro(n,seed){const r=rng(seed),m=n+1,sol=latin(n,r),selected=shuffle(range(9).map(i=>i+1),r).slice(0,n),solution=Array(m*m).fill(null);for(let y=1;y<m;y++)for(let x=1;x<m;x++){if(n>3&&((y===1&&x===n)||(y===n&&x===1)))continue;solution[y*m+x]=selected[sol[(y-1)*n+x-1]-1];}
+const runs=[];for(let i=0;i<m*m;i++)if(solution[i]===null){for(const [step,key] of [[1,'right'],[m,'down']]){let j=i+step,cells=[];while(j<m*m&&(step===m||Math.floor(j/m)===Math.floor(i/m))&&solution[j]!=null){cells.push(j);j+=step;}if(cells.length)runs.push({clue:i,dir:key,cells,target:sum(cells.map(k=>solution[k]))});}}
+return{n:m,solution,runs,givens:solution.map(v=>v===null?null:0)};}
+function kakValid(p,values,full=false){if(values.length!==p.n*p.n)return false;if(full&&values.some((v,i)=>p.solution[i]!==null&&!v))return false;return p.runs.every(run=>{const a=run.cells.map(i=>values[i]).filter(Boolean),left=run.cells.length-a.length,remaining=run.target-sum(a);if(a.some(x=>!Number.isInteger(x)||x<1||x>9)||new Set(a).size!==a.length)return false;if(!left)return remaining===0;const avail=range(9).map(i=>i+1).filter(i=>!a.includes(i));return remaining>=sum(avail.slice(0,left))&&remaining<=sum(avail.slice(-left));});}
+// Solver verifies uniqueness of generated puzzles. Add a legitimate given when needed.
+function countSolutions(p,valid,max,givens=p.givens){let board=givens.slice(),found=0,nodes=0;function search(){if(found>1||++nodes>100000){found=2;return;}let at=-1,choices=null;for(let i=0;i<board.length;i++)if(board[i]===0){let c=[];for(let v=1;v<=max;v++){board[i]=v;if(valid(p,board))c.push(v);}board[i]=0;if(!c.length)return;if(!choices||c.length<choices.length){at=i;choices=c;if(c.length===1)break;}}if(at<0){if(valid(p,board,true))found++;return;}for(const v of choices){board[at]=v;search();if(found>1)break;}board[at]=0;}search();return found;}
+function unique(p,valid,max,seed){const r=rng(seed^1371),givens=p.givens.slice(),blanks=shuffle(range(givens.length).filter(i=>givens[i]===0),r);
+while(countSolutions(p,valid,max,givens)!==1&&blanks.length){const i=blanks.pop();givens[i]=p.solution[i];}p.givens=givens;return p;}
+const slide=line=>{let a=line.filter(Boolean),o=[],score=0;for(let i=0;i<a.length;i++){if(a[i]===a[i+1]){o.push(a[i]*2);score+=a[i]*2;i++;}else o.push(a[i]);}while(o.length<line.length)o.push(0);return {line:o,score};};
+function move2048(board,dir){let result=board.slice(),score=0;for(let i=0;i<4;i++){const cells=range(4).map(j=>dir==='left'?i*4+j:dir==='right'?i*4+3-j:dir==='up'?j*4+i:(3-j)*4+i);let s=slide(cells.map(k=>board[k]));score+=s.score;cells.forEach((k,j)=>result[k]=s.line[j]);}return{board:result,score,changed:result.some((v,i)=>v!==board[i])};}
+function spawn(board,r){let empty=range(board.length).filter(i=>!board[i]);if(!empty.length)return board.slice();let b=board.slice();b[empty[Math.floor(r()*empty.length)]]=r()<.9?2:4;return b;}
+const canMove=b=>['left','right','up','down'].some(d=>move2048(b,d).changed);
+const WIDTH=9;
+function matchable(b,a,c){if(a===c||!b[a]||!b[c]||(b[a]!==b[c]&&b[a]+b[c]!==10))return false;if(a>c)[a,c]=[c,a];if(b.slice(a+1,c).every(x=>!x))return true;if(a%WIDTH===c%WIDTH){for(let i=a+WIDTH;i<c;i+=WIDTH)if(b[i])return false;return true;}return false;}
+function pair(b){for(let i=0;i<b.length;i++)if(b[i])for(let j=i+1;j<b.length;j++)if(matchable(b,i,j))return [i,j];return null;}
+function matchPuzzle(count,seed){let r=rng(seed),items=[];for(let i=0;i<count;i++){let a=1+Math.floor(r()*9),c=r()<.5?a:10-a,at=Math.floor(r()*(items.length+1));items.splice(at,0,{value:a,id:i},{value:c,id:i});}return {board:items.map(x=>x.value),pairs:range(count).reverse().map(id=>range(items.length).filter(i=>items[i].id===id))};}
+const matchBoard=(count,seed)=>matchPuzzle(count,seed).board;
+return {rng,shuffle,latin,kenken,kenValid,kakuro,kakValid,unique,countSolutions,slide,move2048,spawn,canMove,matchable,pair,matchBoard,matchPuzzle,WIDTH};});

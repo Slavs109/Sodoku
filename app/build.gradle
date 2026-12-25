@@ -3,7 +3,7 @@ plugins {
 }
 
 def buildCode = (System.getenv('VERSION_CODE') ?: System.getenv('SUDOKU_VERSION_CODE') ?: '1').toInteger()
-def buildName = "1.4.${buildCode}"
+def buildName = "2.0.${buildCode}"
 
 android {
     namespace = 'com.example.sudoku'
@@ -23,7 +23,7 @@ android {
     // signing key. This avoids null secrets at Gradle configuration time.
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "Sudoku-${buildName}${variant.buildType.name == 'debug' ? '-preview' : ''}.apk"
+            outputFileName = "PuzzleArcade-${buildName}${variant.buildType.name == 'debug' ? '-preview' : ''}.apk"
         }
     }
 }

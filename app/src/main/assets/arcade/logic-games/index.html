@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Puzzle Workshop</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><div><span class="kicker" id="kicker">PAPER TOWN · PUZZLE LAB</span><h1 id="title"></h1></div><label class="difficulty"><span id="difficultyLabel">Difficulty</span><select id="difficulty"></select></label></header><p id="instructions"></p>
+<section class="folio" aria-label="Game status"><div><small id="statLabel"></small><strong id="stat"></strong></div><div><small id="bestLabel">Best</small><strong id="best">0</strong></div></section>
+<div class="tools"><button id="new">New puzzle</button><button id="undo">Undo</button><button id="hint">Hint</button><button id="flag" hidden aria-pressed="false">Flag mode</button></div>
+<div id="board" class="board" role="group" aria-label="Puzzle board"></div><div id="tray" class="tray" hidden></div><div id="words" class="words" hidden></div><p id="status" role="status" aria-live="polite"></p>
+</main><script src="engine.js"></script><script src="ui.js"></script><script src="../feedback.js"></script></body></html>

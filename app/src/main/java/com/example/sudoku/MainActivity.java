@@ -5,8 +5,21 @@ import android.view.View;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
+import android.content.pm.ActivityInfo;
+import android.webkit.WebResourceRequest;
 public class MainActivity extends Activity {
   private WebView web;
+  private final LanSession lan = new LanSession();
+  public final class PuzzleBridge {
+    @JavascriptInterface public String address(){return LanSession.localAddress();}
+    @JavascriptInterface public String host(String address){return lan.host(address);}
+    @JavascriptInterface public void join(String address,String code){lan.join(address,code);}
+    @JavascriptInterface public boolean send(String json){return lan.send(json);}
+    @JavascriptInterface public String poll(){return lan.poll();}
+    @JavascriptInterface public void stop(){lan.stop();}
+    @JavascriptInterface public void orientation(String mode){runOnUiThread(()->setRequestedOrientation("sensor".equals(mode)?ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR:ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));}
+  }
   private void immersive(){
     getWindow().getDecorView().setSystemUiVisibility(
       View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
@@ -19,14 +32,23 @@ public class MainActivity extends Activity {
   @Override public void onCreate(Bundle state) {
     super.onCreate(state);
     immersive();
+    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
     getWindow().getDecorView().setBackgroundColor(0xFF0D1A2E);
     web=new WebView(this);
     web.setBackgroundColor(0xFF0D1A2E);
     web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-    web.setWebViewClient(new WebViewClient());
+    web.setWebViewClient(new WebViewClient(){
+      @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){return !request.getUrl().toString().startsWith("file:///android_asset/");}
+      @Override public boolean shouldOverrideUrlLoading(WebView view,String url){return !url.startsWith("file:///android_asset/");}
+    });
     WebSettings s=web.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
+    s.setAllowFileAccessFromFileURLs(false);
+    s.setAllowUniversalAccessFromFileURLs(false);
+    s.setAllowContentAccess(false);
+    s.setBlockNetworkLoads(true);
+    web.addJavascriptInterface(new PuzzleBridge(),"PuzzleNative");
     web.loadUrl("file:///android_asset/index.html");
     setContentView(web);
   }
@@ -34,6 +56,7 @@ public class MainActivity extends Activity {
     super.onWindowFocusChanged(hasFocus);
     if(hasFocus)immersive();
   }
+  @Override protected void onDestroy(){lan.destroy();if(web!=null){web.removeJavascriptInterface("PuzzleNative");web.destroy();web=null;}super.onDestroy();}
   @Override public void onBackPressed(){
     if(web!=null){
       web.evaluateJavascript(

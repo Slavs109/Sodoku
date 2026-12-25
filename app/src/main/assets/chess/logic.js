@@ -136,11 +136,12 @@ function* search(game,level,random){
   return lookup(answer)||publicMoves[0];
 }
 function chooseMove(game,level='normal',random=Math.random){
+  if(game instanceof Chess960)return choose960(game,level,random);
   const gen=search(game,level,random);
   let next=gen.next();while(!next.done)next=gen.next();return next.value;
 }
 function chooseMoveAsync(game,level='normal',{signal,random=Math.random}={}){
-  const gen=search(game,level,random);
+  const gen=game instanceof Chess960?search960(game,level,random):search(game,level,random);
   return new Promise((resolve,reject)=>{
     const run=()=>{
       if(signal?.aborted){gen.return();resolve(null);return;}
@@ -154,6 +155,117 @@ function chooseMoveAsync(game,level='normal',{signal,random=Math.random}={}){
     run();
   });
 }
-const api={Chess,restore,status,chooseMove,chooseMoveAsync,OPPONENTS};
+// FIDE Chess960: opposite-colour bishops, king between rooks. Normal move
+// legality is delegated to the BSD chess.js engine with its orthodox castling
+// disabled. Castling is represented as king-to-rook (UCI Chess960).
+function backRank(index){
+ let n=Math.floor(Number(index));if(!Number.isInteger(n)||n<0||n>959)throw Error('Invalid Chess960 index');
+ const a=Array(8).fill('');a[(n%4)*2+1]='b';n=Math.floor(n/4);a[(n%4)*2]='b';n=Math.floor(n/4);
+ let free=()=>a.map((x,i)=>x?-1:i).filter(i=>i>=0);a[free()[n%6]]='q';n=Math.floor(n/6);
+ const combinations=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)combinations.push([i,j]);
+ const f=free(),[i,j]=combinations[n];a[f[i]]='n';a[f[j]]='n';const rest=free();a[rest[0]]='r';a[rest[1]]='k';a[rest[2]]='r';return a.join('');
+}
+const files='abcdefgh',opposite=c=>c==='w'?'b':'w';
+function interval(a,b){return files.slice(Math.min(files.indexOf(a),files.indexOf(b)),Math.max(files.indexOf(a),files.indexOf(b))+1).split('')}
+function rightsFromRank(rank){let r=[];for(let i=0;i<8;i++)if(rank[i]==='r')r.push(files[i]);return {w:r.map(f=>f+'1'),b:r.map(f=>f+'8')}}
+class Chess960 {
+ constructor(seed=518,fen=null,rights=null){
+  this.seed=seed;const rank=backRank(seed);
+  this.g=new Chess(fen||rank+'/pppppppp/8/8/8/8/PPPPPPPP/'+rank.toUpperCase()+' w - - 0 1');
+  this.rights=rights?JSON.parse(JSON.stringify(rights)):rightsFromRank(rank);
+  this.initialFen=this.g.fen();this.initialRights=JSON.parse(JSON.stringify(this.rights));this.stack=[];this.positions=[this.positionKey()];
+ }
+ positionKey(){return this.g.fen().split(' ').slice(0,4).join(' ')+' '+this.rights.w.join('')+'/'+this.rights.b.join('')}
+ fen(){return this.g.fen()}
+ turn(){return this.g.turn()}
+ board(){return this.g.board()}
+ get(sq){return this.g.get(sq)}
+ inCheck(){return this.g.inCheck()}
+ castleMoves(square){
+  const c=this.turn(),rank=c==='w'?'1':'8',enemy=opposite(c),king=this.board().flat().find(p=>p?.color===c&&p.type==='k');
+  if(!king||king.square[1]!==rank||square&&square!==king.square||this.inCheck())return [];
+  const start=king.square;
+  const result=[];
+  for(const rook of this.rights[c]){
+   if(this.get(rook)?.type!=='r'||this.get(rook)?.color!==c)continue;
+   const kingSide=rook[0]>start[0],end=(kingSide?'g':'c')+rank,re=(kingSide?'f':'d')+rank;
+   const route=new Set([...interval(start[0],end[0]),...interval(rook[0],re[0])]);
+   if([...route].some(f=>f+rank!==start&&f+rank!==rook&&this.get(f+rank)))continue;
+   // King may pass through the original rook square. Keep the rook in place
+   // except when the king occupies it; verify final attack after rook relocation.
+   let safe=true;
+   for(const f of interval(start[0],end[0])){
+    const sq=f+rank,probe=new Chess(this.fen());probe.remove(start);
+    if(sq===rook)probe.remove(rook);
+    if(sq===end){probe.remove(rook);if(re!==sq)probe.put({type:'r',color:c},re)}
+    if(!probe.put({type:'k',color:c},sq)||probe.isAttacked(sq,enemy)){safe=false;break}
+   }
+   if(safe)result.push({color:c,from:start,to:rook,piece:'k',flags:kingSide?'k':'q',san:kingSide?'O-O':'O-O-O',castle:true,kingTo:end,rookTo:re,before:this.fen()});
+  }
+  return result;
+ }
+ moves(opts={}){const normal=this.g.moves({...opts,verbose:true}),all=[...normal,...this.castleMoves(opts.square)];return opts.verbose?all:all.map(m=>m.san)}
+ move(input){
+  const choices=this.moves({verbose:true});
+  const m=typeof input==='string'?choices.find(x=>x.san===input||x.from+x.to+(x.promotion||'')===input):choices.find(x=>x.from===input.from&&x.to===input.to&&x.promotion===input.promotion);
+  if(!m)throw Error('Illegal move');
+  const before=this.fen(),rights=JSON.parse(JSON.stringify(this.rights));
+  const c=this.turn(),enemy=opposite(c);
+  if(m.castle){
+   const parts=before.split(' '),probe=new Chess(before);probe.remove(m.from);probe.remove(m.to);probe.put({type:'k',color:c},m.kingTo);probe.put({type:'r',color:c},m.rookTo);
+   this.g=new Chess([probe.fen().split(' ')[0],enemy,'-','-',Number(parts[4])+1,Number(parts[5])+(c==='b'?1:0)].join(' '));
+  }else this.g.move(m);
+  if(m.piece==='k')this.rights[c]=[];
+  else if(m.piece==='r')this.rights[c]=this.rights[c].filter(s=>s!==m.from);
+  if(m.captured==='r')this.rights[enemy]=this.rights[enemy].filter(s=>s!==m.to);
+  const played={...m,before,after:this.fen()};this.stack.push({played,before,rights});this.positions.push(this.positionKey());return played;
+ }
+ undo(){const s=this.stack.pop();if(!s)return null;this.g=new Chess(s.before);this.rights=s.rights;this.positions.pop();return s.played}
+ history(opts={}){return this.stack.map(s=>opts.verbose?s.played:s.played.san)}
+ isCheckmate(){return this.inCheck()&&!this.moves().length}
+ isStalemate(){return !this.inCheck()&&!this.moves().length}
+ isInsufficientMaterial(){return this.g.isInsufficientMaterial()}
+ isThreefoldRepetition(){const key=this.positionKey();return this.positions.filter(x=>x===key).length>=3}
+ isDrawByFiftyMoves(){return this.g.isDrawByFiftyMoves()}
+ isGameOver(){return this.isCheckmate()||this.isStalemate()||this.isInsufficientMaterial()||this.isThreefoldRepetition()||this.isDrawByFiftyMoves()}
+}
+function restoreVariant(moves,variant='classic',seed=518,fen){
+ if(variant==='classic'&&!fen)return restore(moves);
+ const factory=()=>variant==='960'?new Chess960(seed):new Chess(fen);
+ let game=factory();if(!Array.isArray(moves)||moves.length>4096)return game;
+ try{for(const move of moves)game.move(move);return game;}catch{return factory();}
+}
+function* search960(game,level='normal',random=Math.random){
+ if(game.isGameOver())return null;const moves=game.moves({verbose:true});if(!moves.length)return null;
+ if(level==='easy'&&random()<.65)return moves[Math.floor(random()*moves.length)];
+ // Work on a private copy, retaining repetition history and rights.
+ const g=new Chess960(game.seed,game.initialFen,game.initialRights);for(const m of game.history())g.move(m);let best=-Infinity,choice=moves[0],deadline=time()+((OPPONENTS[level]||OPPONENTS.normal).ms||350);
+ for(const m of moves){g.move(m);let value=g.isCheckmate()?100000:(m.captured?VALUES[m.captured]:0)+(m.castle?80:0)+(m.promotion?800:0)+(g.inCheck()?40:0);
+  const center=7-Math.abs(3.5-files.indexOf(m.to[0]))-Math.abs(4.5-Number(m.to[1]));
+  value+=(m.piece==='n'||m.piece==='p')?center*(level==='expert'?9:4):0;
+  if(level!=='easy'&&value<100000){const replies=g.moves({verbose:true});const threat=Math.max(0,...replies.map(x=>x.captured?VALUES[x.captured]:0));
+   value-=threat*(level==='normal'?.65:1);
+   if(level==='expert'){
+    // Consider immediate mating threats and the most dangerous captures;
+    // keep mobile search bounded by inspecting at most 3 ordered replies.
+    for(const reply of sortMoves(replies).slice(0,3)){g.move(reply);
+     if(g.isCheckmate())value-=10000;
+     else if(reply.captured)value+=Math.max(0,...g.moves({verbose:true}).filter(x=>x.to===reply.to&&x.captured).map(x=>VALUES[x.captured]))*.15;
+     g.undo();
+    }
+   }
+  }
+  g.undo();if(value>best){best=value;choice=m}yield;if(time()>=deadline)break;
+ }return choice;
+}
+function choose960(game,level,random){const gen=search960(game,level,random);let n;do{n=gen.next()}while(!n.done);return n.value}
+const CHALLENGES=Object.freeze([
+ {name:'Back-rank mate',es:'Mate de última fila',fen:'6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1'},
+ {name:'Queen and king',es:'Dama y rey',fen:'7k/8/5KQ1/8/8/8/8/8 w - - 0 1'},
+ {name:'Rook and king',es:'Torre y rey',fen:'7k/5K2/8/8/8/8/8/6R1 w - - 0 1'}
+]);
+function adaptiveLevel(wins,losses){const n=Math.max(0,Number(wins)||0)-Math.max(0,Number(losses)||0);return n>=5?'expert':n>=2?'tactical':n<0?'easy':'normal'}
+
+const api={Chess,Chess960,backRank,restore,restoreVariant,status,chooseMove,chooseMoveAsync,OPPONENTS,CHALLENGES,adaptiveLevel};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.ArcadeChess=api;
 })(typeof globalThis==='object'?globalThis:this);

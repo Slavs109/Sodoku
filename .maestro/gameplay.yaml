@@ -33,11 +33,11 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
     index: 0
 - tapOn: "Hint.*"
 - extendedWaitUntil:
-    visible: "Hint used. 2 left"
+    visible: "Hint used: row .* 2 left"
     timeout: 20000
 - tapOn: "Undo"
 - tapOn: "Hint.*"
-- assertVisible: "Hint used. 2 left"
+- assertVisible: "Hint used: row .* 2 left"
 - takeScreenshot: 02-hint-undo
 # There may be Android system overlays before the app enters the UI hierarchy.
 # Dismiss only these identified system dialogs; the app assertion remains mandatory.

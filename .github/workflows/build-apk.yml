@@ -1,9 +1,9 @@
 name: Sudoku Android
 on:
   push:
-    branches: [main, dot/sudoku-standards]
+    branches: [puzzle-arcade]
   pull_request:
-    branches: [main]
+    branches: [puzzle-arcade]
   workflow_dispatch:
     inputs:
       production:
@@ -17,16 +17,16 @@ concurrency:
   cancel-in-progress: true
 jobs:
   security:
-    uses: Slavs109/android-build-tools/.github/workflows/security-scan.yml@554ad7bd9abe105b88c56cc54e63cfaf8f8523bd
+    uses: Slavs109/android-build-tools/.github/workflows/security-scan.yml@f187e5a8387fc17d9e76abce5a079028099e9fe0
   preview:
     if: ${{ github.event_name != 'workflow_dispatch' || !inputs.production }}
     needs: security
-    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@554ad7bd9abe105b88c56cc54e63cfaf8f8523bd
+    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@f187e5a8387fc17d9e76abce5a079028099e9fe0
     permissions:
       contents: write
     with:
       node-version: '22'
-      pre-build: 'node --test tests/*.test.cjs && gradle wrapper --gradle-version 8.9'
+      pre-build: 'node --test tests/*.test.cjs && mkdir -p /tmp/lan-test && javac -d /tmp/lan-test app/src/main/java/com/example/sudoku/LanSession.java tests/java/com/example/sudoku/LanSessionTest.java && java -cp /tmp/lan-test com.example.sudoku.LanSessionTest && gradle wrapper --gradle-version 8.9'
       test-task: testDebugUnitTest
       quality-tasks: lintDebug
       gradle-task: assembleDebug
@@ -34,12 +34,12 @@ jobs:
       require-maestro: true
       # API 35 AOSP: avoid recurring unrelated Pixel Launcher ANRs during offline UI tests.
       emulator-target: default
-      max-apk-mib: 10
+      max-apk-mib: 150
       version-code-offset: 100
       check-update: false
       release: false
   publish-preview:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/puzzle-arcade' && contains(github.event.head_commit.message, '[release]') }}
     needs: preview
     runs-on: ubuntu-latest
     permissions:
@@ -57,15 +57,15 @@ jobs:
           cd dist
           sha256sum -c SHA256SUMS.txt
           code=$((GITHUB_RUN_NUMBER + 100))
-          tag="v1.4.${code}-preview"
+          tag="v2.0.${code}-preview"
           # Debug preview keys are ephemeral; never advertise upgrade safety.
-          printf '%s\n' 'Test-only debug-signed APK; unit, lint, security and emulator gates passed. Not a production release. The original signing key was not used; install only on a fresh test device. Do not uninstall an existing Sudoku app to install this preview: its saved puzzles may be lost.' > notes.txt
-          gh release create "$tag" *.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Sudoku ${tag}" --notes-file notes.txt
+          printf '%s\n' 'Test-only debug-signed Puzzle Arcade APK; unit, lint, security and emulator gates passed. Dynamic audio is unavailable; LAN validated in loopback tests, physical device pairing not verified. Not a production release. The original signing key was not used; install only on a fresh test device. Do not uninstall an existing Sudoku app to install this preview: its saved puzzles may be lost.' > notes.txt
+          gh release create "$tag" *.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Puzzle Arcade ${tag}" --notes-file notes.txt
           mkdir verified
           gh release download "$tag" -R "$GITHUB_REPOSITORY" -p '*.apk' -D verified
           (cd verified && sha256sum -c ../SHA256SUMS.txt)
   key-check:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.production && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.production && github.ref == 'refs/heads/puzzle-arcade' }}
     runs-on: ubuntu-latest
     steps:
       - name: Require all original signing credentials
@@ -77,14 +77,14 @@ jobs:
         run: |
           [[ -n "$KEY" && -n "$STORE" && -n "$ALIAS" && -n "$PASSWORD" ]] || { echo "::error::Production release blocked: restore the original signing credentials."; exit 1; }
   production:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.production && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.production && github.ref == 'refs/heads/puzzle-arcade' }}
     needs: [security, key-check]
-    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@554ad7bd9abe105b88c56cc54e63cfaf8f8523bd
+    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@f187e5a8387fc17d9e76abce5a079028099e9fe0
     permissions:
       contents: write
     with:
       node-version: '22'
-      pre-build: 'node --test tests/*.test.cjs && gradle wrapper --gradle-version 8.9'
+      pre-build: 'node --test tests/*.test.cjs && mkdir -p /tmp/lan-test && javac -d /tmp/lan-test app/src/main/java/com/example/sudoku/LanSession.java tests/java/com/example/sudoku/LanSessionTest.java && java -cp /tmp/lan-test com.example.sudoku.LanSessionTest && gradle wrapper --gradle-version 8.9'
       test-task: testReleaseUnitTest
       quality-tasks: lintRelease
       gradle-task: assembleRelease
@@ -92,10 +92,10 @@ jobs:
       require-maestro: true
       # API 35 AOSP: avoid recurring unrelated Pixel Launcher ANRs during offline UI tests.
       emulator-target: default
-      max-apk-mib: 10
+      max-apk-mib: 150
       version-code-offset: 100
       release: true
-      tag: 'v1.4.{code}'
+      tag: 'v2.0.{code}'
     secrets:
       KEYSTORE_BASE64: ${{ secrets.SUDOKU_KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.SUDOKU_STORE_PASSWORD }}

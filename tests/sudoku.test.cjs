@@ -49,14 +49,14 @@ test('invalid inputs and givens cannot be altered; wrong number and notes are ha
 test('classic save roundtrip and malformed saves are handled',()=>{
   const result=Function(`
     const LEVELS=['easy','medium','hard','expert','master'], db={}, save=(k,v)=>db[k]=JSON.parse(JSON.stringify(v)), $=()=>({}),closeOverlays=()=>{},showPause=()=>{},message=()=>{},draw=()=>{},intro=()=>{};
-    let solution=Array(81).fill(1),puzzle=Array(81).fill(0),values=puzzle.slice(),pencils=Array.from({length:81},()=>new Set),selected=2,mistakes=1,hints=2,seconds=73,notesMode=true,done=false,won=false,paused=true,difficulty='hard',gameMode='classic',dailyDate='',history=[];
+    let solution=Array(81).fill(1),puzzle=Array(81).fill(0),values=puzzle.slice(),pencils=Array.from({length:81},()=>new Set),selected=2,mistakes=1,hints=2,seconds=73,notesMode=true,done=false,won=false,paused=true,difficulty='hard',gameMode='classic',dailyDate='',history=[],challengeSeed=null;
     values[1]=1;pencils[2].add(3);
     ${between('function store','/* ---------- stats')}
-    store();const saved=db['sudoku-save'];values=[];pencils=[];mistakes=0;
+    store();const saved=JSON.parse(JSON.stringify(db['sudoku-save']));values=[];pencils=[];mistakes=0;
     const ok=applyState(saved), roundtrip=[values[1],pencils[2].has(3),mistakes,hints,seconds,paused,difficulty];
     const bad=applyState({...saved,values:[]});
-    const sanitized=applyState({...saved,pencils:[],selected:999});
-    return {ok,roundtrip,bad,sanitized,selected};
+    const sanitized=applyState({...saved,pencils:[],selected:999});challengeSeed=42;values[2]=7;store();const separate=db['sudoku-challenge-42'].values[2]===7&&db['sudoku-save'].values[2]===0;
+    return {ok,roundtrip,bad,sanitized,selected,separate};
   `)();
-  assert.deepEqual(result,{ok:true,roundtrip:[1,true,1,2,73,true,'hard'],bad:false,sanitized:true,selected:-1});
+  assert.deepEqual(result,{ok:true,roundtrip:[1,true,1,2,73,true,'hard'],bad:false,sanitized:true,selected:-1,separate:true});
 });

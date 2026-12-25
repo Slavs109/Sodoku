@@ -13,3 +13,6 @@ No new runtime libraries. Wizard 3D projects original mesh geometry in Canvas 2D
 
 ## 1.4 revision
 The Army 3D view replaces previous fantasy mesh art with six original articulated soldier figures made in Blender 4.3.2 and exported as an 82,489-byte offline JS mesh pack. Blender is authoring-only, not a runtime dependency. CC0 source and provenance in art/army-chess; no third-party assets, SDK, network or paid dependency. Canvas software perspective caches still figures and updates only moving figures; DPR capped for Android. Reduced motion remains supported.
+
+## Puzzle Arcade expansion
+No additional runtime dependency. Reuse chess.js 1.4.0 and licensed bundled fonts from existing project; extend existing engines. Java socket implementation is Android/JDK native. Optional development-only Chromium fallback @sparticuz/chromium@138.0.2 (not added to Gradle, JS runtime, APK or shared assets). New INTERNET permission is required for explicit private LAN chess/checkers; WebView external network loads blocked. No new cloud services or external content.
