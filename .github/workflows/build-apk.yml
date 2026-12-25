@@ -59,13 +59,13 @@ jobs:
           code=$((GITHUB_RUN_NUMBER + 100))
           tag="v2.0.${code}-preview"
           # Debug preview keys are ephemeral; never advertise upgrade safety.
-          printf '%s\n' 'Test-only debug-signed Puzzle Arcade APK; unit, lint, security and emulator gates passed. Dynamic audio is unavailable; LAN validated in loopback tests, physical device pairing not verified. Not a production release. The original signing key was not used; install only on a fresh test device. Do not uninstall an existing Sudoku app to install this preview: its saved puzzles may be lost.' > notes.txt
+          printf '%s\n' 'Test-only debug-signed Puzzle Arcade APK; unit, lint, security and emulator gates passed. Includes offline music and effects, mastery, replay, customization and paired Bluetooth support. Physical pairing and frame pacing remain unverified. Not a production release. The original signing key was not used; install only on a fresh test device. Do not uninstall an existing Sudoku app to install this preview: its saved puzzles may be lost.' > notes.txt
           gh release create "$tag" *.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Puzzle Arcade ${tag}" --notes-file notes.txt
           mkdir verified
           gh release download "$tag" -R "$GITHUB_REPOSITORY" -p '*.apk' -D verified
           (cd verified && sha256sum -c ../SHA256SUMS.txt)
   key-check:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.production && github.ref == 'refs/heads/puzzle-arcade' }}
+    if: ${{ github.ref == 'refs/heads/puzzle-arcade' && (github.event_name == 'push' || inputs.production) }}
     runs-on: ubuntu-latest
     steps:
       - name: Require all original signing credentials
@@ -75,6 +75,14 @@ jobs:
           ALIAS: ${{ secrets.SUDOKU_KEY_ALIAS }}
           PASSWORD: ${{ secrets.SUDOKU_KEY_PASSWORD }}
         run: |
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            if [[ -z "$KEY" || -z "$STORE" || -z "$ALIAS" || -z "$PASSWORD" ]]; then
+              echo "::warning::Production credentials incomplete. Production dispatch remains blocked."
+            else
+              echo "Production credentials configured."
+            fi
+            exit 0
+          fi
           [[ -n "$KEY" && -n "$STORE" && -n "$ALIAS" && -n "$PASSWORD" ]] || { echo "::error::Production release blocked: restore the original signing credentials."; exit 1; }
   production:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.production && github.ref == 'refs/heads/puzzle-arcade' }}
