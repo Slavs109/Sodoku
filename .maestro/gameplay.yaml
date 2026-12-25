@@ -131,7 +131,7 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
     timeout: 60000
 - tapOn: "Resume"
 - tapOn: "Hint.*"
-- assertVisible: "Hint used. 1 left"
+- assertVisible: "Hint used: row .* 1 left"
 - takeScreenshot: 03-persisted-hint
 - tapOn: ".*Difficulty.*Medium.*|Difficulty|Medium"
 - tapOn: "Easy"
