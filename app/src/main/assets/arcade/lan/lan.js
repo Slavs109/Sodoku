@@ -46,12 +46,42 @@ function choose(k){
 }
 function error(message){stop();status(message)}
 function poll(){if(!B||!session)return;let raw;let count=0;while((raw=B.poll())&&count++<64){
- if(raw.startsWith('WAIT:')){let code=raw.slice(5);status('Host '+B.address()+': '+code+' · Waiting for opponent','Anfitrión '+B.address()+': '+code+' · Esperando rival')}
+ if(raw.startsWith('WAIT:')){let code=raw.slice(5);status('Host '+(bluetooth?'Bluetooth':B.address())+': '+code+' · Waiting for opponent','Anfitrión '+(bluetooth?'Bluetooth':B.address())+': '+code+' · Esperando rival')}
  else if(raw==='READY'){connected=true;status('Connected','Conectado');if(session.role==='host'){let m=P.message(session,'start');if(!B.send(JSON.stringify(m))){error('Cannot start');return}setupMatch()}}
  else if(raw.startsWith('MOVE:')){try{const m=JSON.parse(raw.slice(5)),before=session.ready;let accepted=P.receive(session,m,mv=>state&&!isOver()&&turn()!==side&&apply(mv));if(!accepted){error(T('Invalid or out-of-order peer move','Jugada inválida o fuera de orden'));return}if(!before)setupMatch();else{selected=null;render()}}catch{error('Invalid peer data');return}}
  else if(raw==='CLOSED'||raw.startsWith('ERROR:')){error(raw==='CLOSED'?T('Opponent disconnected','Rival desconectado'):raw.slice(6));return}
 }}
 if(!B){disableSetup(true);$('stop').hidden=true;status('Local multiplayer requires the Android app.','El modo local requiere la aplicación Android.');return;}
+let bluetooth=false;
+if(B.paired&&B.radio){
+ const scan=document.createElement('button'),devices=document.createElement('select');
+ scan.textContent=T('Bluetooth · paired phones','Bluetooth · teléfonos vinculados');
+ devices.setAttribute('aria-label',scan.textContent);
+ devices.hidden=true;
+ $('setup').prepend(scan,devices);
+ scan.onclick=()=>{
+   if(bluetooth){
+     bluetooth=false;devices.hidden=true;
+     $('address').parentElement.hidden=false;scan.textContent=devices.getAttribute('aria-label');
+     status('Wi-Fi','Wi-Fi');return;
+   }
+   const list=JSON.parse(B.paired());
+   if(!list.length){status('Allow Bluetooth, pair phones in Settings, then retry.','Permite Bluetooth, vincula los teléfonos en Ajustes e inténtalo de nuevo.');return}
+   devices.replaceChildren(...list.map(([id,name])=>new Option(name||id,id)));
+   devices.hidden=false;bluetooth=true;$('address').parentElement.hidden=true;
+   scan.textContent=T('Switch to Wi-Fi','Cambiar a Wi-Fi');
+   status('Host or choose the host phone and enter its code.','Crea una partida o elige el anfitrión e introduce su código.');
+ };
+ function connect(host){
+   const code=$('code').value.trim();
+   if(!host&&!/^\d{6}$/.test(code)){status('Enter six digits','Introduce seis dígitos');return}
+   if(!B.radio(host?'':devices.value,code)){status('Check Bluetooth permissions','Revisa los permisos de Bluetooth');return}
+   session=P.create(host?'host':'guest',host?$('game').value:null);
+   disableSetup(true);status('Connecting…','Conectando…');
+ }
+ $('host').addEventListener('click',e=>{if(bluetooth){e.stopImmediatePropagation();connect(true)}});
+ $('join').addEventListener('click',e=>{if(bluetooth){e.stopImmediatePropagation();connect(false)}});
+}
 $('host').onclick=()=>{const address=B.address();if(!address){status('Connect to a local Wi-Fi first.','Conéctate a una red Wi-Fi.');return}session=P.create('host',$('game').value);disableSetup(true);B.host(address);status('Starting host…','Iniciando anfitrión…')};
 $('join').onclick=()=>{session=P.create('guest',null);disableSetup(true);B.join($('address').value.trim(),$('code').value.trim());status('Connecting…','Conectando…')};
 $('stop').onclick=stop;setInterval(poll,130);window.addEventListener('pagehide',()=>B.stop());

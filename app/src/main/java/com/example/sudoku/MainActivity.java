@@ -12,6 +12,36 @@ public class MainActivity extends Activity {
   private WebView web;
   private final LanSession lan = new LanSession();
   public final class PuzzleBridge {
+    private boolean permitted(){
+      return android.os.Build.VERSION.SDK_INT<31||
+        checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)==android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+    @JavascriptInterface public String paired(){
+      if(!permitted()){
+        runOnUiThread(()->{if(android.os.Build.VERSION.SDK_INT>=31)requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_CONNECT},71);});
+        return "[]";
+      }
+      org.json.JSONArray result=new org.json.JSONArray();
+      try{
+        android.bluetooth.BluetoothAdapter adapter=getSystemService(android.bluetooth.BluetoothManager.class).getAdapter();
+        if(adapter!=null&&adapter.isEnabled())for(android.bluetooth.BluetoothDevice d:adapter.getBondedDevices()){
+          result.put(new org.json.JSONArray().put(d.getAddress()).put(d.getName()));
+        }
+      }catch(SecurityException ignored){return "[]";}
+      return result.toString();
+    }
+    @JavascriptInterface public boolean radio(String address,String pin){
+      if(!permitted())return false;
+      try{
+        android.bluetooth.BluetoothAdapter adapter=getSystemService(android.bluetooth.BluetoothManager.class).getAdapter();
+        if(adapter==null||!adapter.isEnabled())return false;
+        boolean host=address.isEmpty();
+        android.bluetooth.BluetoothDevice d=host?null:adapter.getRemoteDevice(address);
+        if(!host&&d.getBondState()!=android.bluetooth.BluetoothDevice.BOND_BONDED)return false;
+        lan.pair(new PairedLink(adapter,d),host?null:pin);
+        return true;
+      }catch(SecurityException|IllegalArgumentException e){return false;}
+    }
     @JavascriptInterface public String address(){return LanSession.localAddress();}
     @JavascriptInterface public String host(String address){return lan.host(address);}
     @JavascriptInterface public void join(String address,String code){lan.join(address,code);}

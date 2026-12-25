@@ -13,7 +13,7 @@ final class LanSession {
   private final ExecutorService workers = Executors.newCachedThreadPool();
   private final ExecutorService sendWorker = Executors.newSingleThreadExecutor();
   private ServerSocket server;
-  private Socket socket;
+  private Closeable socket;
   private BufferedWriter out;
   private int generation;
   private boolean connected;
@@ -77,10 +77,33 @@ final class LanSession {
   }
   private void communicate(int g,Socket peer,String code,boolean host) throws IOException {
     peer.setSoTimeout(10000);peer.setTcpNoDelay(true);
-    try(BufferedReader reader=new BufferedReader(new InputStreamReader(peer.getInputStream(),StandardCharsets.UTF_8));BufferedWriter writer=new BufferedWriter(new OutputStreamWriter(peer.getOutputStream(),StandardCharsets.UTF_8))) {
+    exchange(g,peer.getInputStream(),peer.getOutputStream(),code,host,peer);
+  }
+  interface Link extends Closeable {
+    void connect() throws IOException;
+    InputStream input() throws IOException;
+    OutputStream output() throws IOException;
+  }
+  synchronized void pair(Link link,String pin){
+    stop();
+    int g=generation;
+    boolean host=pin==null;
+    String code=host?String.format(Locale.US,"%06d",new SecureRandom().nextInt(1000000)):pin;
+    socket=link;
+    if(!code.matches("[0-9]{6}")){fail(g,new IOException("Enter a six-digit code."));return;}
+    workers.execute(()->{
+      try{
+        if(host)emit(g,"WAIT:"+code);
+        link.connect();
+        exchange(g,link.input(),link.output(),code,host,null);
+      }catch(Exception e){fail(g,e);}
+    });
+  }
+  private void exchange(int g,InputStream input,OutputStream output,String code,boolean host,Socket peer)throws IOException{
+    try(BufferedReader reader=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8));BufferedWriter writer=new BufferedWriter(new OutputStreamWriter(output,StandardCharsets.UTF_8))) {
       if(host){if(!("PAIR "+code).equals(line(reader)))throw new IOException("Pairing code mismatch.");writer.write("READY\n");writer.flush();}
       else{writer.write("PAIR "+code+"\n");writer.flush();if(!"READY".equals(line(reader)))throw new IOException("Pairing rejected.");}
-      peer.setSoTimeout(0);
+      if(peer!=null)peer.setSoTimeout(0);
       synchronized(this){if(!current(g))return;out=writer;connected=true;}
       emit(g,"READY");
       String message;while(current(g)&&(message=line(reader))!=null){if(!message.startsWith("{")||!message.endsWith("}"))throw new IOException("Invalid message.");emit(g,"MOVE:"+message);}

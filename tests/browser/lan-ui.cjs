@@ -6,7 +6,7 @@ await ctx.addInitScript(()=>{
  const send=m=>localStorage.setItem('mock-lan',JSON.stringify({...m,t:Math.random()}));
  window.PuzzleNative={address:()=> '192.168.1.2',host:()=>{role='host';e.push('WAIT:123456');return '123456'},join:()=>{role='guest';send({type:'join'})},send:p=>{send({type:'packet',role,payload:p});return true},poll:()=>e.shift()||'',stop:()=>{role=null}};
 });
-const url=require('url').pathToFileURL(require('path').resolve('app/src/main/assets/arcade/lan/index.html')).href;
+const url=process.env.TEST_ORIGIN?process.env.TEST_ORIGIN+'arcade/lan/index.html':require('url').pathToFileURL(require('path').resolve('app/src/main/assets/arcade/lan/index.html')).href;
 for(const game of ['chess','checkers']){
  const h=await ctx.newPage(),g=await ctx.newPage(),errors=[];for(const p of [h,g])p.on('pageerror',e=>errors.push(e.message));await h.goto(url);await g.goto(url);
  await h.locator('#game').selectOption(game);await h.locator('#host').tap();await h.getByText(/Waiting for opponent/).waitFor();await g.locator('#address').fill('192.168.1.2');await g.locator('#code').fill('123456');await g.locator('#join').tap();
