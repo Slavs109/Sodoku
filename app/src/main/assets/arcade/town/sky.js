@@ -10,7 +10,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const es = document.documentElement.lang === 'es' || localStorage.getItem('puzzle-arcade-language') === 'es';
   function forecast() {
-    const date = new Date(), hour = date.getHours(), season = Math.floor(date.getMonth()/3);
+    const date = new Date(), hour = date.getHours(), season = Math.floor(((date.getMonth()+1)%12)/3);
     root.dataset.light = hour < 6 || hour >= 20 ? 'night' : hour < 8 || hour >= 17 ? 'dusk' : 'day';
     root.dataset.season = ['winter','spring','summer','autumn'][season];
     const wet = (date.getDate()+date.getMonth()+Math.floor(hour/3)) % 4 === 1;

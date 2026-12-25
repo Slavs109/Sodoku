@@ -285,7 +285,7 @@ $('smart-complete').onclick=()=>{
   checkWin();
 };
 function fireworks(){
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if((window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement?.classList.contains('calm')||localStorage.getItem('puzzle-arcade-motion')==='off'))return;
   const canvas=document.createElement('canvas');
   canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99999';
   canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);
@@ -308,7 +308,7 @@ function checkWin(){if(!values.every((v,i)=>v===solution[i]))return false;
   done=true;won=true;selected=-1;message('');window.PuzzleProgress?.award('classic',Math.max(50,1000-seconds-20*mistakes),gameMode==='daily'?'classic-daily-'+dailyDate:'classic-'+puzzle.join(''));let r=recordWin();draw();fireworks();
   cells.forEach((b,i)=>animate(b,'wave',(Math.abs((i/9|0)-4)+Math.abs(i%9-4))*55));buzz([20,60,20,60,40]);
   $('win-title').textContent=gameMode==='daily'?'Daily solved':'Solved';$('win-time').textContent=fmt(seconds);$('win-detail').textContent=r.detail;
-  $('win-record').hidden=!r.record;$('win-record').textContent=r.record||'';setTimeout(()=>{if(won)openOverlay('win-screen')},window.matchMedia('(prefers-reduced-motion: reduce)').matches?900:2500);return true}
+  $('win-record').hidden=!r.record;$('win-record').textContent=r.record||'';setTimeout(()=>{if(won)openOverlay('win-screen')},(window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement?.classList.contains('calm')||localStorage.getItem('puzzle-arcade-motion')==='off')?900:2500);return true}
 function enter(n){if(!Number.isInteger(n)||n<0||n>9||solution.length!==81||paused||done||selected<0||selected>=81||puzzle[selected])return;let b=cells[selected];
   if(notesMode&&n){snapshot();pencils[selected].has(n)?pencils[selected].delete(n):pencils[selected].add(n);message('');draw();buzz(5);return}
   if(values[selected]===n)return;snapshot();values[selected]=n;pencils[selected].clear();

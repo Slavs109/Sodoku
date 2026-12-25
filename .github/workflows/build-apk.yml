@@ -56,6 +56,21 @@ jobs:
           set -euo pipefail
           cd dist
           sha256sum -c SHA256SUMS.txt
+          # A version bump or fresh debug certificate alone is never a release.
+          previous=$(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
+          test -n "$previous"
+          gh release download "$previous" -R "$GITHUB_REPOSITORY" -p '*.apk' -D prior
+          python3 - <<'PYTHON'
+          import glob, hashlib, zipfile
+          def payload(path):
+              with zipfile.ZipFile(path) as apk:
+                  return {n: hashlib.sha256(apk.read(n)).digest() for n in apk.namelist() if n.startswith('assets/')}
+          current, = glob.glob('*.apk')
+          content = payload(current)
+          if not content or any(content == payload(p) for p in glob.glob('prior/*.apk')):
+              raise SystemExit('Missing or unchanged gameplay assets')
+          print('Changed bundled assets verified', len(content))
+          PYTHON
           code=$((GITHUB_RUN_NUMBER + 100))
           tag="v2.0.${code}-preview"
           # Debug preview keys are ephemeral; never advertise upgrade safety.

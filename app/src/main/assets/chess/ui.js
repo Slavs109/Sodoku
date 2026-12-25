@@ -80,7 +80,7 @@ function render(animation=null){
   }
   if(focusSquare)grid.querySelector('[data-square="'+focusSquare+'"]')?.focus({preventScroll:true});
   const viewing=state.view==='army';grid.hidden=viewing;
-  if(!viewing&&animation&&state.motion&&!reduceMotion.matches&&grid.animate){
+  if(!viewing&&animation&&state.motion&&!(reduceMotion.matches||document.documentElement?.classList.contains('calm')||localStorage.getItem('puzzle-arcade-motion')==='off')&&grid.animate){
     const x=files.indexOf(animation.to[0]),y=ranks.indexOf(animation.to[1]);
     const target=grid.children[y*8+x];
     if(animation.captured){
@@ -99,7 +99,7 @@ function render(animation=null){
       if(!wizard)wizard=window.WizardChess3D.create($('chess-wizard'),{onSquare:click,onError:fallbackArmy});
       if(!wizard)throw Error('3D renderer unavailable');
       const capture=game.history({verbose:true}).filter(m=>m.captured).slice(-1)[0];let check=null;if(game.inCheck()){for(const row of game.board())for(const p of row)if(p&&p.type==='k'&&p.color===game.turn())check=p.square;}
-      if(wizard.render({board:game.board(),flipped:state.flip,selected,legal:[...allowed],last:suggestion||last,check,theme:state.board,battle:capture?capture.from+' captures '+capture.to:null,animate:state.motion&&!reduceMotion.matches,animation:state.motion&&!reduceMotion.matches?animation:null})===false)throw Error('3D renderer unavailable');
+      if(wizard.render({board:game.board(),flipped:state.flip,selected,legal:[...allowed],last:suggestion||last,check,theme:state.board,battle:capture?capture.from+' captures '+capture.to:null,animate:state.motion&&!(reduceMotion.matches||document.documentElement?.classList.contains('calm')||localStorage.getItem('puzzle-arcade-motion')==='off'),animation:state.motion&&!(reduceMotion.matches||document.documentElement?.classList.contains('calm')||localStorage.getItem('puzzle-arcade-motion')==='off')?animation:null})===false)throw Error('3D renderer unavailable');
     }catch(e){fallbackArmy();}
   }else disposeWizard();
   $('chess-status').textContent=displayStatus();
@@ -130,7 +130,7 @@ function schedule(){
   thinking=false;searchController=null;selected=null;suggestion=null;
   let played=null;if(move&&onCpuTurn()&&!game.isGameOver())played=game.move(move);
   save();render(played);
- },state.view==='army'&&state.motion&&!reduceMotion.matches?1450:120);
+ },state.view==='army'&&state.motion&&!(reduceMotion.matches||document.documentElement?.classList.contains('calm')||localStorage.getItem('puzzle-arcade-motion')==='off')?1450:120);
 }
 function apply(move){const played=game.move(move);selected=null;suggestion=null;pending=null;$('chess-promote').hidden=true;save();render(played);schedule()}
 function click(sq){

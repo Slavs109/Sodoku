@@ -58,7 +58,7 @@ document.addEventListener('keydown',e=>{
  const next=i<0?0:i+(/Left|Up/.test(e.key)?-1:1);
  if(buttons[next]){e.preventDefault();buttons[next].focus()}
 });
-if(window!==top)return;
+if(window!==top||!document.getElementById('arcade-menu'))return;
 let music,win;
 function soundtrack(){
  if(document.hidden||pref('music')!=='on'){music?.pause();return}

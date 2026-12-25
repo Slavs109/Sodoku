@@ -74,7 +74,7 @@ function text(id,v){
  if(el.classList.contains('chips'))el.dataset.stack=parseInt(v)>=200?'large':parseInt(v)>0?'small':'none';
  const previous=el.textContent;
  el.textContent=v;
- if(!interactive||!previous||motion?.matches||!el.animate)return;
+ if(!interactive||!previous||(motion?.matches||document.documentElement?.classList.contains('calm')||localStorage.getItem('puzzle-arcade-motion')==='off')||!el.animate)return;
  let frames=null;
  if(['balance','botBalance','pot','stake'].includes(id))frames=[{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.12)',filter:'brightness(1.35)'},{transform:'scale(1)',filter:'brightness(1)'}];
  else if(['message','rounds','street','dealerTotal'].includes(id))frames=[{opacity:.6,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}];
@@ -96,7 +96,7 @@ function row(el,cards,hideSecond=false,slots=0,hideAll=false){
   }
   const next=cEl(c,hide,placeholder);
   cardMeta.set(next,{identity,hide,epoch:dealEpoch});
-  if(c&&interactive&&!motion?.matches){
+  if(c&&interactive&&!(motion?.matches||document.documentElement?.classList.contains('calm')||localStorage.getItem('puzzle-arcade-motion')==='off')){
    const reveal=sameCard&&old.hide&&!hide;
    next.classList.add(reveal?'card-reveal':'card-arrive');
    next.style.setProperty('--card-delay',Math.min(stagger++,6)*55+'ms');
