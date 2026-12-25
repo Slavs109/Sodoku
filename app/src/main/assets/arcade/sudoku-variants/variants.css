@@ -4,3 +4,4 @@
 #zoom{display:block;margin:4px auto;font-size:12px;min-height:40px}#zoom[hidden]{display:none!important}.paper.zoomed #board{width:704px;max-width:none;min-width:704px}.paper.zoomed #board .cell{font-size:24px}.paper.zoomed #board .notes{font-size:13px}.cell:focus-visible{outline-offset:-3px}
 
 .cell.box-right::after,.cell.box-bottom::after{content:"";position:absolute;inset:-1px;pointer-events:none}.cell.box-right::after{border-right:2px solid #5c695d}.cell.box-bottom::after{border-bottom:2px solid #5c695d}.cell.cage.box-right::after{right:1px}.cell.cage.box-bottom::after{bottom:1px}
+.cell.matching .digit{box-shadow:inset 0 -3px #c48423}.cell .digit{display:inline-block}

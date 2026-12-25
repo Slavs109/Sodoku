@@ -10,7 +10,7 @@ const meta={
  wordsearch:[t('Word Grove','Bosque de palabras'),t('Tap the first and last letters of a hidden word in a straight line. Words can be diagonal or backward.','Toca la primera y última letra de una palabra en línea recta. Pueden estar en diagonal o al revés.')]
 };
 $('title').textContent=meta[game][0];document.title=meta[game][0];$('instructions').textContent=meta[game][1];$('kicker').textContent=t('PAPER TOWN · PUZZLE LAB','PUEBLO DE PAPEL · LABORATORIO');$('difficultyLabel').textContent=t('Difficulty','Dificultad');$('bestLabel').textContent=t('Best','Récord');
-$('new').textContent=t('New puzzle','Nuevo reto');$('undo').textContent=t('Undo','Deshacer');$('hint').textContent=t('Hint','Pista');$('flag').textContent=t('Flag mode','Modo bandera');$('flag').hidden=game!=='minesweeper';$('hint').hidden=game==='minesweeper';
+$('new').textContent=t('New puzzle','Nuevo reto');$('undo').textContent=t('Undo','Deshacer');$('hint').textContent=t('Hint','Pista');$('flag').textContent=t('Flag mode','Modo bandera');$('flag').hidden=game!=='minesweeper';
 $('board').setAttribute('aria-label',t('Puzzle board','Tablero del reto'));
 [t('Easy','Fácil'),t('Medium','Medio'),t('Hard','Difícil')].forEach((name,i)=>{let opt=document.createElement('option');opt.value=i;opt.textContent=name;$('difficulty').append(opt);});
 let dragSuppress=false,dragStart=-1,dragLast=-1,dragging=false;
@@ -24,8 +24,9 @@ function validState(v){
  if(game==='wordsearch')return grid(v.board)&&v.board.every(x=>typeof x==='string'&&x.length===1)&&arr(v.words)&&v.words.every(w=>w&&typeof w.word==='string'&&inside(w.cells))&&arr(v.found)&&inside(v.marks);
  return false;
 }
-function load(){try{let v=JSON.parse(localStorage.getItem(key)||'null');if(v&&v.state&&Number.isInteger(v.state.n)&&v.state.n>=3&&v.state.n<=12&&validState(v.state)&&Number.isInteger(v.difficulty)&&v.difficulty>=0&&v.difficulty<=2){state=v.state;difficulty=v.difficulty;best=Number(v.best)||0;rewarded=!!v.rewarded;}}catch{}}
-function save(){try{localStorage.setItem(key,JSON.stringify({state,difficulty,best,rewarded}));}catch{}}
+function load(){try{let v=JSON.parse(localStorage.getItem(key)||'null');if(v&&v.state&&Number.isInteger(v.state.n)&&v.state.n>=3&&v.state.n<=12&&validState(v.state)&&Number.isInteger(v.difficulty)&&v.difficulty>=0&&v.difficulty<=2){state=v.state;difficulty=v.difficulty;best=Number(v.best)||0;rewarded=!!v.rewarded;
+ if(Array.isArray(v.history))undo=v.history.slice(-10).filter(h=>h&&h.n===state.n&&validState(h)).map(h=>JSON.stringify(h));}}catch{}}
+function save(){try{localStorage.setItem(key,JSON.stringify({state,difficulty,best,rewarded,history:undo.slice(-10).map(h=>JSON.parse(h))}));}catch{}}
 function fresh(){let seed=challenge===null?(Date.now()^Math.floor(Math.random()*4294967295))>>>0:challenge;
  if(game==='flow')state=G.newFlow([5,6,7][difficulty],seed);
  if(game==='block')state=G.newBlock([8,9,10][difficulty],seed,[8,12,16][difficulty]);
@@ -58,7 +59,26 @@ function render(){
  $('words').hidden=game!=='wordsearch';if(game==='wordsearch'){$('words').replaceChildren();s.words.forEach(w=>{let p=document.createElement('span');p.textContent=w.word;if(s.found.includes(w.word))p.className='found';if(suggestedWord===w.word)p.classList.add('suggested');$('words').append(p);});}
  document.body.classList.toggle('won',s.won);$('status').textContent=s.won?t('Beautiful work! Puzzle complete.','¡Excelente! Reto completado.'):s.lost?(game==='minesweeper'?t('A mine! Try a new field.','¡Una mina! Prueba un campo nuevo.'):t('No shapes fit. Start a fresh board!','No caben más figuras. ¡Empieza otro tablero!')):notice;
 }
-function finish(){best=Math.max(best,score());if(state.won&&!rewarded){rewarded=true;save();if(parent!==window)parent.postMessage({type:'puzzle-complete',game,score:score()},'*');}save();render();}
+function project(s){
+ return G.range(s.n*s.n).map(i=>{
+   if(game==='flow'){const k=s.ends.findIndex((p,j)=>p.includes(i)||s.paths[j].includes(i));return symbols[k]||''}
+   if(game==='minesweeper')return s.flags.includes(i)?'⚑':s.opened.includes(i)?String(G.mineCount(s,i)):s.trigger===i?'✹':'·';
+   if(game==='wordsearch')return s.marks.includes(i)?s.board[i].toLowerCase():s.board[i];
+   return s.board[i]||'';
+ });
+}
+window.PuzzleMoments?.replay(()=>({frames:[...undo.map(h=>JSON.parse(h)),state],cols:state.n,project}));
+function finish(animate=false){best=Math.max(best,score());if(state.won&&!rewarded){rewarded=true;save();if(parent!==window)parent.postMessage({type:'puzzle-complete',game,score:score()},'*');}save();render();
+ if(!animate||!undo.length||!window.PuzzleMoments?.canMove())return;
+ const previous=JSON.parse(undo.at(-1)),before=project(previous);
+ if(game==='sliding'){
+   const dest=previous.board.indexOf(0),origin=state.board.indexOf(0);
+   if(dest!==origin)$('cell-'+dest).animate([{transform:'translate('+(origin%state.n-dest%state.n)*100+'%,'+(Math.floor(origin/state.n)-Math.floor(dest/state.n))*100+'%)'},{transform:'translate(0,0)'}],{duration:140,easing:'ease-out'});
+ }else{
+   let seq=0;
+   project(state).forEach((v,i)=>{if(v!==before[i])PuzzleMoments.pop($('cell-'+i),seq++)});
+ }
+}
 function remember(){undo.push(JSON.stringify(state));if(undo.length>80)undo.shift();}
 function act(i){if(state.won||state.lost)return;hintCell=-1;suggestedWord='';notice='';if(game==='wordsearch'&&first===-1){first=i;render();return;}remember();let ok=false;
  if(game==='flow')ok=G.flowTap(state,i);
@@ -67,13 +87,43 @@ function act(i){if(state.won||state.lost)return;hintCell=-1;suggestedWord='';not
  if(game==='block'){ok=G.placeBlock(state,selected,i);if(state.tray[selected]===null)selected=state.tray.findIndex(x=>x!==null);}
  if(game==='wordsearch'){ok=G.selectWord(state,first,i);first=-1;}
  if(!ok){state=JSON.parse(undo.pop());notice=game==='wordsearch'?t('That line is not an unfound word.','Esa línea no es una palabra pendiente.'):t('Try another square.','Prueba otra casilla.');}
- finish();}
+ finish(ok);}
  $('new').onclick=()=>{fresh();render();};$('difficulty').onchange=()=>{difficulty=Number($('difficulty').value);fresh();render();};
  $('undo').onclick=()=>{if(!undo.length||state.won)return;state=JSON.parse(undo.pop());first=-1;selected=state.tray?.findIndex(x=>x!==null)??0;notice=t('Move undone.','Movimiento deshecho.');finish();};
  $('flag').onclick=()=>{flag=!flag;notice=flag?t('Tap a square to place or remove a flag.','Toca una casilla para poner o quitar una bandera.'):'';render();};
- $('hint').onclick=()=>{remember();if(game==='flow'){G.flowHint(state);notice=t('One path has been solved.','Se resolvió un camino.');}
+ $('hint').onclick=()=>{
+ if(game==='minesweeper'){
+   const s=state;
+   const hidden=i=>!s.opened.includes(i)&&!s.flags.includes(i);
+   flag=false;
+   if(!s.mines){
+     hintCell=G.range(s.n*s.n).find(hidden);
+     notice=t('Your first reveal is safe.','Tu primera casilla es segura.');
+   }else{
+     const anchor=s.opened.find(i=>{
+       const near=G.around(i,s.n);
+       return near.some(hidden)&&near.filter(k=>s.flags.includes(k)).length===G.mineCount(s,i)&&near.filter(k=>s.flags.includes(k)).every(k=>s.mines.includes(k));
+     });
+     if(anchor!==undefined){
+       hintCell=G.around(anchor,s.n).find(hidden);
+       notice=t('All mines around the number at ','Todas las minas junto al número en ')+(1+Math.floor(anchor/s.n))+', '+(1+anchor%s.n)+t(' are flagged. Try the highlighted square.',' tienen bandera. Prueba la casilla resaltada.');
+     }else{
+       hintCell=G.range(s.n*s.n).find(i=>hidden(i)&&!s.mines.includes(i));
+       if(hintCell===undefined){hintCell=s.flags.find(i=>!s.mines.includes(i));flag=true}
+       notice=flag?t('Remove this misplaced flag.','Quita esta bandera incorrecta.'):t('A safe square is highlighted.','Se resalta una casilla segura.');
+     }
+   }
+   render();return;
+ }
+ remember();if(game==='flow'){G.flowHint(state);notice=t('One path has been solved.','Se resolvió un camino.');}
  else if(game==='sliding'){G.slidingHint(state);notice=t('One move closer to the starting solution.','Un movimiento hacia la solución inicial.');}
- else if(game==='block'){let m=G.blockMoves(state)[0];if(m){[selected,hintCell]=m;notice=t('Try the highlighted shape and square.','Prueba la figura y casilla resaltadas.');}undo.pop();}
+ else if(game==='block'){let m,top=-1;
+ for(const move of G.blockMoves(state)){
+   const copy={...state,board:state.board.slice(),tray:state.tray.slice()};
+   G.placeBlock(copy,...move);
+   const value=copy.lost?-1:copy.score;
+   if(!m||value>top){top=value;m=move}
+ }if(m){[selected,hintCell]=m;notice=t('Try the highlighted shape and square.','Prueba la figura y casilla resaltadas.');}undo.pop();}
  else if(game==='wordsearch'){let w=state.words.find(w=>!state.found.includes(w.word));if(w){suggestedWord=w.word;hintCell=w.cells[0];notice=t('Look for the highlighted word here.','Busca aquí la palabra resaltada.');}undo.pop();}finish();};
 render();
 })();
