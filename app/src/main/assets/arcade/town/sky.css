@@ -1,0 +1,28 @@
+.paper-town,.scene{position:relative;isolation:isolate;overflow:hidden;--sky:#91cace;--hill:#78a96f;--sun:#fff2b6;--leaf:#4b985d}
+[data-season=winter] :is(.paper-town,.scene){--hill:#9bbcb2;--leaf:#cbe5e3}
+[data-season=spring] :is(.paper-town,.scene){--leaf:#ecac9c}
+[data-season=autumn] :is(.paper-town,.scene){--leaf:#d07c42;--hill:#bea56c}
+[data-light=dusk] :is(.paper-town,.scene){--sky:#ea9d80;--sun:#ffdf93;--hill:#a59175}
+[data-light=night] :is(.paper-town,.scene){--sky:#314567;--sun:#f5e9c9;--hill:#455d66;--leaf:#6f9178}
+.paper-town::before,.scene::before{content:"";position:absolute;inset:0;z-index:-1;background:
+ radial-gradient(ellipse 72% 48% at 90% 98%,var(--hill) 99%,transparent 100%),
+ radial-gradient(ellipse 70% 60% at 4% 100%,var(--leaf) 99%,transparent 100%),
+ radial-gradient(circle 24px at 82% 21%,var(--sun) 98%,transparent 100%),
+ linear-gradient(175deg,var(--sky),#ffe8bd)}
+.paper-town::before{bottom:auto;height:150px;top:-25px;transform:translateY(var(--depth,0px));mask-image:linear-gradient(black 70%,transparent)}
+.paper-town .paper-building path[fill="#599669"]{fill:var(--leaf)}
+[data-light=night] .paper-town{background:#526969 repeating-linear-gradient(135deg,#485e61 0 4px,transparent 5px 48px)}
+[data-light=night] .paper-building path[fill="#f9e7b3"],[data-light=night] .scene .wall::after{fill:#ffe666;background:#ffe666}
+.sky-controls{display:flex;gap:6px;align-items:center;color:#513d30}
+.sky-controls strong{margin-right:auto}
+.sky-controls button{width:46px;height:44px;background:#fff7e4;color:#604532;border:1px solid #bca88a;border-radius:12px;font-size:22px}
+.sky-controls:has(+[hidden]){display:none}
+.paper-building[data-current] strong{outline:3px solid #cc6e36}
+.paper-building svg text{transform-origin:79px 48px;animation:sign-swing 5s ease-in-out infinite}
+.paper-building:nth-child(even) svg text{animation-delay:-2s}
+@keyframes sign-swing{0%,65%,100%{transform:rotate(0)}75%{transform:rotate(13deg)}85%{transform:rotate(-9deg)}}
+[data-weather=rain] :is(.paper-town,.scene)::after,[data-weather=snow] :is(.paper-town,.scene)::after{content:"";position:absolute;pointer-events:none;inset:-64px 0 0;background:repeating-linear-gradient(110deg,transparent 0 21px,#fff7 22px 23px,transparent 24px 42px) 0 0 / 48px 64px;mask-image:repeating-linear-gradient(#000 0 8px,transparent 9px 32px);animation:sky-fall 1.1s linear infinite}
+[data-weather=snow] :is(.paper-town,.scene)::after{background:radial-gradient(circle 2px at 12px 13px,#fffb 90%,transparent),radial-gradient(circle 3px at 39px 43px,#fffb 90%,transparent);background-size:60px 64px;mask-image:none;animation-duration:4s}
+@keyframes sky-fall{to{transform:translateY(64px)}}
+@media(prefers-reduced-motion:reduce){.paper-building svg text,.paper-town::after,.scene::after{animation:none!important}}
+.calm :is(.paper-town,.scene)::after,.calm .paper-building svg text,.calm .scene *{animation:none!important}
