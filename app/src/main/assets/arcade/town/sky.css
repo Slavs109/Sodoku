@@ -26,3 +26,4 @@
 @keyframes sky-fall{to{transform:translateY(64px)}}
 @media(prefers-reduced-motion:reduce){.paper-building svg text,.paper-town::after,.scene::after{animation:none!important}}
 .calm :is(.paper-town,.scene)::after,.calm .paper-building svg text,.calm .scene *{animation:none!important}
+.paper-town,.sky-controls{flex:none}
