@@ -22,3 +22,6 @@ Node 24 — 99 of 99 tests passed, including engine simulations, interrupted pin
 
 A test wrongly asserted silence for all clips after disabling only music. The corrected check verifies that the soundtrack pauses independently of the tap sound. Verified all three Ogg clips decoded, duplicate awards remained idempotent, reduced motion and text size survived reload and viewport changes. Desktop Chromium 120-frame samples measured median 16.7 ms on both routes and p95 of 16.7 ms in town and 16.8 ms in pinball. This is a browser regression sample only. Device performance, radio and signing evidence are tracked separately.
 Simulated two-browser LAN and paired Bluetooth UI each passed chess and checkers move exchange. Hardware pairing remains unverified.
+
+## Medieval Paper Craft
+Validated 41 PNGs against the pinned owner manifest and ran all 17 Node test files. Chromium at 375×800 passed district and hero loading, Classic artwork round trip, 23 card images, and pet interaction. Reviewed the map, game cards, and companion screenshot. Increased icon size and moved the outfit accent away from the avatar's feet. Reran the art, room and 23-route integration checks successfully. Device measurements require separate verification.

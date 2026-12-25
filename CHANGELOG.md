@@ -11,3 +11,6 @@ Exact release source `56711570ec3eb77703cca22ab096c879d40e4e40`, [run 5171524363
 - Original offline instrumental loop, tap and victory sounds with separate preferences. Low graphics, larger labels, reduced motion and keyboard navigation in the town.
 - Chess and checkers can use paired Android Bluetooth devices or local Wi-Fi. Grant Nearby Devices only when using Bluetooth. Pair the phones in system settings before connecting.
 - Test builds use temporary debug credentials. Keep existing installations and their data intact. Use a fresh test device.
+
+## Medieval Paper Craft artwork update
+Paper Town now uses the studio's illustrated districts, all 23 game cards, six player portraits, corgi, cat, dragon, garden trees and victory accents. Switch back using Classic artwork in the display settings. Existing purchases, pet selections, game saves and game rules remain unchanged.

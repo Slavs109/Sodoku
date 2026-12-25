@@ -66,11 +66,13 @@ function gallery(p){
 function scene(p,kind){let e=E('div',undefined,'scene'+(kind==='garden'?' garden':''));e.setAttribute('aria-label',tr('Customization preview','Vista previa'));if(kind==='profile'||kind==='pets'){let avatar=E('div',undefined,'avatar'),hat=E('div',['✦','♜','✎','✿','⚙','◆'][p.look.character],'hat');avatar.style.setProperty('--outfit',['#577b69','#a34e4e','#457946','#507eb2','#b59444','#654188'][p.look.outfit]);const pin=E('div',ribbons[ribbon(p)],'pin');
 avatar.append(pin,hat,E('div',undefined,'head'),E('div',undefined,'body'),E('div',undefined,'boots'));const pet=button('',()=>{if(kind==='profile'){view='pets';render();scrollTo(0,0)}else interact('pet')},'pet');
 const type=p.look.pet;
+PaperArt.add(avatar,PaperArt.characters[p.look.character],'visitor');
+PaperArt.add(pet,PaperArt.pets[type],'companion');
 pet.setAttribute('aria-label',kind==='profile'?tr('Visit companion','Visitar mascota'):tr('Pet companion','Acariciar mascota'));
 pet.style.setProperty('--fur',['#e09253','#a49989','#f6eddd','#d86632','#aa7952','#69ac92'][type]);
 pet.dataset.type=type;
 pet.append(E('i',undefined,'ears'),E('i',undefined,'muzzle'));
-e.append(avatar,pet,E('span',kind==='profile'?'☺':['♥','✦','☀','◆','☾','♨'][type],'bubble'))}else{let iso=E('div',undefined,'iso');iso.style.setProperty('--wall',['#f8deb2','#f5bec0','#c5e5ce','#ddd0e9','#b9d5e9','#f1d088'][p.look.wall]);iso.style.setProperty('--floor',['#cfaa79','#98a4a4','#b57451','#d0bc9c','#d7dbd4','#e8dab7'][p.look.floor]);iso.style.setProperty('--roof',['#bf7653','#78977a','#6f7ca7','#d2b45b','#957391','#b98158'][p.look.roof]);iso.append(E('div',undefined,'floor'),E('div',undefined,'wall'),E('div',undefined,'roof'),E('div',kind==='garden'?['🌼','🪻','🌷','🌻','🌹','🌳'][p.look.plant]+['🪨','💧','⛲','🏛','🪑','🍎'][p.look.garden]:['🪑','📚','🛋','🎮','🔥','🎹'][p.look.furniture],'prop'));e.append(iso)}return e}
+e.append(avatar,pet,E('span',kind==='profile'?'☺':['♥','✦','☀','◆','☾','♨'][type],'bubble'))}else{let iso=E('div',undefined,'iso');iso.style.setProperty('--wall',['#f8deb2','#f5bec0','#c5e5ce','#ddd0e9','#b9d5e9','#f1d088'][p.look.wall]);iso.style.setProperty('--floor',['#cfaa79','#98a4a4','#b57451','#d0bc9c','#d7dbd4','#e8dab7'][p.look.floor]);iso.style.setProperty('--roof',['#bf7653','#78977a','#6f7ca7','#d2b45b','#957391','#b98158'][p.look.roof]);iso.append(E('div',undefined,'floor'),E('div',undefined,'wall'),E('div',undefined,'roof'),E('div',kind==='garden'?['🌼','🪻','🌷','🌻','🌹','🌳'][p.look.plant]+['🪨','💧','⛲','🏛','🪑','🍎'][p.look.garden]:['🪑','📚','🛋','🎮','🔥','🎹'][p.look.furniture],'prop'));e.append(iso);PaperArt.add(e,kind==='garden'?'cherry_tree':'oak','yard-tree')}return e}
 const traits=[['Loyal','Leal','walk'],['Curious','Curioso','play'],['Gentle','Dulce','pet'],['Daring','Audaz','walk'],['Quiet','Tranquilo','feed'],['Mischievous','Travieso','play']];
 const actions=[['feed','Feed','Alimentar'],['play','Play','Jugar'],['pet','Pet','Acariciar'],['walk','Walk','Pasear']];
 function interact(a){
@@ -84,6 +86,8 @@ function swatch(k,i){
  const colors={outfit:['#577b69','#a34e4e','#457946','#507eb2','#b59444','#654188'],wall:['#f8deb2','#f5bec0','#c5e5ce','#ddd0e9','#b9d5e9','#f1d088'],floor:['#cfaa79','#98a4a4','#b57451','#d0bc9c','#d7dbd4','#e8dab7'],roof:['#bf7653','#78977a','#6f7ca7','#d2b45b','#957391','#b98158']};
  const icons={character:['✦','♜','✎','✿','⚙','◆'],pet:['🐕','🐈','🐇','🦊','🦉','🐉'],plant:['🌼','🪻','🌷','🌻','🌹','🌳'],furniture:furnitureArt,garden:gardenArt};
  const sample=E('span',icons[k]?.[i],'swatch');
+ const art=k==='character'?PaperArt.characters:k==='pet'?PaperArt.pets:null;
+ if(art)PaperArt.add(sample,art[i],'sample-art');
  sample.style.background=colors[k]?.[i]||'#eddbac';
  sample.style.color='#4b4436';
  sample.setAttribute('aria-hidden','true');

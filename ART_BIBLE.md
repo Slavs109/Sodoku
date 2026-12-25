@@ -3,3 +3,6 @@ Warm cream cardstock (#f2e5cc), brown ink (#513d30), layered ochre edges and mut
 
 ## Weather and motion
 Local seasons start in December, March, June and September. Cut paper uses warm daylight, apricot dusk and slate night. The camera follows scroll by at most 24 px. Keep controls above scenery and decorative particles outside the hit path. Limit tile emphasis to 25 simultaneous cells with 9 ms staggering. A short press scales the target to 96%. Preserve static reading order with reduced motion. The score roll lasts 450 ms and never gates input.
+
+## Medieval Paper Craft
+Use the owner-supplied Sprite-studio v1.0.0 transparent PNG cutouts with their original ink edges and colors. Preserve the full silhouette using object-fit contain. Keep the building name and count outside the silhouette. The avatar's outfit color is echoed in a base or accessory pin. Rabbit, fox and owl retain their original designs because the pack lacks those species. Classic artwork in Sound, motion & display restores the previous theme. Keep the town sprites out of the Sudoku startup path and load game icons lazily.

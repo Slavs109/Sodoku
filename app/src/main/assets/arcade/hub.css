@@ -42,3 +42,13 @@
 .arcade-card:is(:hover,:focus-visible) .game-icon{animation:toss .52s ease-out}
 .paper-toolbar{flex-wrap:wrap}
 .large .paper-toolbar button{height:auto;white-space:normal}
+.paper-building.illustrated svg{display:none}
+.paper-building .district-cutout{width:100%;max-width:204px;aspect-ratio:180/124;object-fit:contain;padding:2px 0 7px;filter:drop-shadow(0 4px 1px #3e322849);transition:transform .18s}
+.paper-building:is(:focus-visible,:hover) .district-cutout{transform:translateY(-4px)}
+.paper-building:active .district-cutout{transform:scale(.95)}
+.arcade-banner{position:relative}
+#arcade-menu .arcade-banner.illustrated{padding-inline-end:clamp(82px,24vw,130px)}
+.host-cutout{position:absolute;right:2%;bottom:5%;width:23%;height:91%;object-fit:contain;object-position:center bottom}
+.arcade-card .game-icon.illustrated{font-size:0;background:transparent;width:44px;height:40px;border:0}
+.game-cutout{width:44px;height:40px;object-fit:contain;min-height:0}
+.reward-cutout{height:24px;vertical-align:middle;margin-right:6px}
