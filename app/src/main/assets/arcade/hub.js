@@ -15,10 +15,10 @@ const toolbar=document.createElement('div');toolbar.className='paper-toolbar';
 const toggle=document.createElement('button');toggle.type='button';toggle.className='btn';toggle.id='arcade-list-toggle';
 const lng=document.createElement('button');lng.type='button';lng.className='btn';lng.id='arcade-language';lng.onclick=()=>{localStorage.setItem('puzzle-arcade-language',language()==='en'?'es':'en');location.replace(location.pathname+'?arcade=1')};
 const haptics=document.createElement("button");haptics.type="button";haptics.className="btn";haptics.id="arcade-haptics";const setHaptics=()=>{let on=localStorage.getItem("puzzle-arcade-haptics")!=="off";haptics.textContent=on?tr("Haptics on","Vibración sí"):tr("Haptics off","Vibración no");haptics.setAttribute("aria-pressed",String(on))};haptics.onclick=()=>{localStorage.setItem("puzzle-arcade-haptics",localStorage.getItem("puzzle-arcade-haptics")==="off"?"on":"off");setHaptics()};setHaptics();toolbar.append(toggle,lng,haptics);
-const town=document.createElement('div');town.className='paper-town';town.setAttribute('aria-label','Arcade buildings');
+const filters=document.createElement('nav');filters.className='paper-filters';filters.setAttribute('aria-label','Game categories');const town=document.createElement('div');town.className='paper-town';town.setAttribute('aria-label','Arcade buildings');
 const utility=document.createElement('div');utility.className='paper-utility';
 const player=document.createElement('div');player.className='paper-player';player.setAttribute('aria-live','polite');
-banner.after(player,toolbar,town,list,utility);
+banner.after(player,toolbar,town,filters,list,utility);
 let mode=localStorage.getItem('puzzle-arcade-menu')==='list'?'list':'town',filter=null,active=null;
 function building(g,i){
  const [id,en,es,color,symbol]=g,b=document.createElement('button');b.type='button';b.className='paper-building';b.style.setProperty('--paper',color);b.setAttribute('aria-label',tr(en,es));b.dataset.group=id;
@@ -47,10 +47,13 @@ function townCard(v){let b=document.createElement('button');b.className='paper-u
 function draw(){
  const p=window.PuzzleProgress?.active();menu.querySelector('h1').textContent=tr('Puzzle Arcade','Arcade de puzles');banner.querySelector('h2').textContent=tr('Welcome to Paper Town','Te damos la bienvenida a Pueblo de Papel');banner.querySelector('p').textContent=tr('23 games. One little town. All yours.','23 juegos. Un pequeño pueblo. Todo tuyo.');
  player.textContent=(p?.name||tr('Player','Jugador'))+'  ·  ★ '+(p?.xp||0)+' XP  ·  ◉ '+(p?.coins||0)+' '+tr('coins','monedas');
- toggle.textContent=filter?tr('All buildings','Todos los edificios'):mode==='town'?tr('Browse game list','Lista de juegos'):tr('Explore Paper Town','Explorar el pueblo');toggle.setAttribute('aria-pressed',String(!filter&&mode==='list'));
- lng.textContent=language()==='en'?'Español':'English';town.hidden=!!filter||mode==='list';list.hidden=!filter&&mode==='town';
+ toggle.textContent=filter?(mode==='list'?tr('All games','Todos los juegos'):tr('All buildings','Todos los edificios')):mode==='town'?tr('Browse game list','Lista de juegos'):tr('Explore Paper Town','Explorar el pueblo');toggle.setAttribute('aria-pressed',String(!filter&&mode==='list'));
+ lng.textContent=language()==='en'?'Español':'English';town.hidden=!!filter||mode==='list';list.hidden=!filter&&mode==='town';filters.hidden=list.hidden;filters.setAttribute('aria-label',tr('Game categories','Categorías'));
  town.replaceChildren(...groups.map(building));const ordered=['chess','blackjack','holdem','nonograms','pinball','classic'];let all=filter?games.filter(g=>g[4]===filter):[...ordered.map(id=>games.find(g=>g[0]===id)),...games.filter(g=>!ordered.includes(g[0]))];
  list.replaceChildren(...all.map(card));
+ const labels={sudoku:['Sudoku','Sudoku'],numbers:['Number','Números'],logic:['Logic','Lógica'],table:['Board','Mesa'],words:['Word','Palabras'],cards:['Cards','Cartas'],pinball:['Pinball','Pinball']};
+ const categoryButton=(g)=>{const b=document.createElement('button');b.type='button';b.className='paper-filter';const id=g?.[0]||null;b.dataset.category=id||'all';b.textContent=id?tr(...labels[id]):tr('All','Todos');b.setAttribute('aria-label',id?tr('Filter: '+g[1],'Filtrar: '+g[2]):tr('Filter: All games','Filtrar: Todos los juegos'));b.setAttribute('aria-pressed',String(filter===id));b.onclick=()=>{filter=id;if(!id)mode='list';draw();menu.scrollTop=0};return b};
+ filters.replaceChildren(categoryButton(null),...groups.map(categoryButton));
  utility.replaceChildren(...townViews.map(townCard));const multi=townCard(['lan','Local multiplayer','Multijugador local','⇄']);multi.onclick=()=>openFrame('lan/index.html','lan',tr('Local multiplayer','Multijugador local'));utility.append(multi);
 }
 toggle.onclick=()=>{if(filter)filter=null;else mode=mode==='town'?'list':'town';localStorage.setItem('puzzle-arcade-menu',mode);draw()};

@@ -27,11 +27,14 @@ name: Puzzle Arcade expansion — all 17 new games on Android
 - tapOn: "Open arcade"
 - assertVisible: "Puzzle Arcade"
 - tapOn: "Browse game list"
+- tapOn: "Filter: Sudoku Hall"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Killer Sudoku"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Killer Sudoku"
 - extendedWaitUntil:
     visible: "Killer Sudoku"
@@ -41,14 +44,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-killer-sudoku
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Sudoku Hall"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Mini Sudoku"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Mini Sudoku"
 - extendedWaitUntil:
     visible: "Mini Sudoku"
@@ -58,14 +65,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-mini-sudoku
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Sudoku Hall"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Giant Sudoku"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Giant Sudoku"
 - extendedWaitUntil:
     visible: "Giant Sudoku"
@@ -75,14 +86,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Large grid"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Large grid"
 - takeScreenshot: expansion-giant-sudoku
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Sudoku Hall"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Samurai Sudoku"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Samurai Sudoku"
 - extendedWaitUntil:
     visible: "Samurai Sudoku"
@@ -92,14 +107,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-samurai-sudoku
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Number Lab"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play 2048"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play 2048"
 - extendedWaitUntil:
     visible: "2048"
@@ -109,14 +128,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-2048
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Number Lab"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Kakuro"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Kakuro"
 - extendedWaitUntil:
     visible: "Kakuro"
@@ -126,14 +149,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-kakuro
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Number Lab"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play KenKen-style"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play KenKen-style"
 - extendedWaitUntil:
     visible: "KenKen-style"
@@ -143,14 +170,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-kenken-style
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Number Lab"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Number Match"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Number Match"
 - extendedWaitUntil:
     visible: "Number Match"
@@ -160,14 +191,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-number-match
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Card Hall"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Solitaire"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Solitaire"
 - extendedWaitUntil:
     visible: "Solitaire"
@@ -177,14 +212,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-solitaire
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Board Game Club"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Mahjong Solitaire"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Mahjong Solitaire"
 - extendedWaitUntil:
     visible: "Mahjong Solitaire"
@@ -194,14 +233,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-mahjong-solitaire
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Puzzle Workshop"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Flow"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Flow"
 - extendedWaitUntil:
     visible: "Flow"
@@ -211,14 +254,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-flow
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Puzzle Workshop"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Block Puzzle"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Block Puzzle"
 - extendedWaitUntil:
     visible: "Block Puzzle"
@@ -228,14 +275,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-block-puzzle
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Puzzle Workshop"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Sliding Puzzle"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Sliding Puzzle"
 - extendedWaitUntil:
     visible: "Sliding Puzzle"
@@ -245,14 +296,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-sliding-puzzle
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Word Library"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Word Search"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Word Search"
 - extendedWaitUntil:
     visible: "Word Search"
@@ -262,14 +317,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-word-search
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Board Game Club"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Checkers"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Checkers"
 - extendedWaitUntil:
     visible: "Checkers"
@@ -279,14 +338,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-checkers
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Word Library"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Crosswords"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Crosswords"
 - extendedWaitUntil:
     visible: "Crosswords"
@@ -296,14 +359,18 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Hint"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Hint"
 - takeScreenshot: expansion-crosswords
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Puzzle Workshop"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Minesweeper"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Minesweeper"
 - extendedWaitUntil:
     visible: "Minesweeper"
@@ -313,6 +380,7 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Flag mode"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Flag mode"
 - takeScreenshot: expansion-minesweeper
 - tapOn: "Back to arcade"
@@ -321,10 +389,12 @@ name: Puzzle Arcade expansion — all 17 new games on Android
       text: "Profiles"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Profiles"
 - extendedWaitUntil:
     visible: "Profiles|Player profiles"
     timeout: 30000
+- assertVisible: "Your profiles"
 - takeScreenshot: expansion-profiles
 - tapOn: "Back to arcade"
 - tapOn: "Back to Sudoku"

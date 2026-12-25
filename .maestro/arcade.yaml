@@ -28,11 +28,14 @@ name: Offline arcade navigation, 2D and Army 3D chess combat, AI, cards, puzzles
 - assertVisible: "Puzzle Arcade"
 - tapOn: "Browse game list"
 - takeScreenshot: arcade-menu
+- tapOn: "Filter: Board Game Club"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play chess"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play chess"
 - extendedWaitUntil:
     visible: "e2 White pawn"
@@ -43,11 +46,14 @@ name: Offline arcade navigation, 2D and Army 3D chess combat, AI, cards, puzzles
 - assertVisible: "Black to move"
 - takeScreenshot: arcade-chess
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Board Game Club"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play chess"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play chess"
 - assertVisible: "e4 White pawn"
 - tapOn: "Undo move"
@@ -110,11 +116,14 @@ name: Offline arcade navigation, 2D and Army 3D chess combat, AI, cards, puzzles
 - assertVisible: '.*Move history: 1\. e4 \S+.*'
 - takeScreenshot: chess-opponent
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Card Hall"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Blackjack"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Blackjack"
 - extendedWaitUntil:
     visible: "Deal cards"
@@ -129,11 +138,14 @@ name: Offline arcade navigation, 2D and Army 3D chess combat, AI, cards, puzzles
 - assertVisible: "Your hand.*(Blackjack|Win|Push|Dealer wins|Dealer blackjack|Bust)"
 - takeScreenshot: arcade-blackjack
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Card Hall"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play Texas Hold.em"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play Texas Hold.em"
 - extendedWaitUntil:
     visible: "Deal hand"
@@ -144,11 +156,14 @@ name: Offline arcade navigation, 2D and Army 3D chess combat, AI, cards, puzzles
 - assertVisible: "You folded"
 - takeScreenshot: arcade-holdem
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Puzzle Workshop"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play nonograms"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play nonograms"
 - extendedWaitUntil:
     visible: "Nonogram row 1 column 1, unmarked"
@@ -156,22 +171,28 @@ name: Offline arcade navigation, 2D and Army 3D chess combat, AI, cards, puzzles
 - tapOn: "Nonogram row 1 column 1, unmarked"
 - assertVisible: "Nonogram row 1 column 1, filled"
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Puzzle Workshop"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play nonograms"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play nonograms"
 - assertVisible: "Nonogram row 1 column 1, filled"
 - tapOn: "Undo"
 - assertVisible: "Nonogram row 1 column 1, unmarked"
 - takeScreenshot: arcade-nonogram
 - tapOn: "Back to arcade"
+- tapOn: "Filter: Pinball Pier"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       text: "Play pinball"
     direction: DOWN
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn: "Play pinball"
 - extendedWaitUntil:
     visible: "Ready to launch"
