@@ -9,7 +9,7 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
     times: 3
     commands:
       - extendedWaitUntil:
-          visible: "Viewing full screen|Pixel Launcher isn.t responding|Row .* empty"
+          visible: "Viewing full screen|(?:Pixel Launcher|Quickstep) isn.t responding|Row .* empty"
           timeout: 90000
       - runFlow:
           when:
@@ -19,10 +19,10 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
             - assertNotVisible: "Viewing full screen"
       - runFlow:
           when:
-            visible: "Pixel Launcher isn.t responding"
+            visible: "(?:Pixel Launcher|Quickstep) isn.t responding"
           commands:
-            - tapOn: "Wait"
-            - assertNotVisible: "Pixel Launcher isn.t responding"
+            - tapOn: "Close app"
+            - assertNotVisible: "(?:Pixel Launcher|Quickstep) isn.t responding"
 - extendedWaitUntil:
     visible: "Row .* empty"
     timeout: 90000
@@ -45,7 +45,7 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
     times: 3
     commands:
       - extendedWaitUntil:
-          visible: "Viewing full screen|Pixel Launcher isn.t responding|Pause"
+          visible: "Viewing full screen|(?:Pixel Launcher|Quickstep) isn.t responding|Pause"
           timeout: 30000
       - runFlow:
           when:
@@ -55,10 +55,10 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
             - assertNotVisible: "Viewing full screen"
       - runFlow:
           when:
-            visible: "Pixel Launcher isn.t responding"
+            visible: "(?:Pixel Launcher|Quickstep) isn.t responding"
           commands:
-            - tapOn: "Wait"
-            - assertNotVisible: "Pixel Launcher isn.t responding"
+            - tapOn: "Close app"
+            - assertNotVisible: "(?:Pixel Launcher|Quickstep) isn.t responding"
 - extendedWaitUntil:
     visible: "Pause"
     timeout: 30000
@@ -72,10 +72,10 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
       - tapOn: "Pause"
 - runFlow:
     when:
-      visible: "Pixel Launcher isn.t responding"
+      visible: "(?:Pixel Launcher|Quickstep) isn.t responding"
     commands:
-      - tapOn: "Wait"
-      - assertNotVisible: "Pixel Launcher isn.t responding"
+      - tapOn: "Close app"
+      - assertNotVisible: "(?:Pixel Launcher|Quickstep) isn.t responding"
       - runFlow:
           when:
             notVisible: "Paused"
@@ -87,7 +87,7 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
     times: 3
     commands:
       - extendedWaitUntil:
-          visible: "Viewing full screen|Pixel Launcher isn.t responding|Paused"
+          visible: "Viewing full screen|(?:Pixel Launcher|Quickstep) isn.t responding|Paused"
           timeout: 30000
       - runFlow:
           when:
@@ -97,10 +97,10 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
             - assertNotVisible: "Viewing full screen"
       - runFlow:
           when:
-            visible: "Pixel Launcher isn.t responding"
+            visible: "(?:Pixel Launcher|Quickstep) isn.t responding"
           commands:
-            - tapOn: "Wait"
-            - assertNotVisible: "Pixel Launcher isn.t responding"
+            - tapOn: "Close app"
+            - assertNotVisible: "(?:Pixel Launcher|Quickstep) isn.t responding"
 - extendedWaitUntil:
     visible: "Paused"
     timeout: 30000
@@ -112,7 +112,7 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
     times: 3
     commands:
       - extendedWaitUntil:
-          visible: "Viewing full screen|Pixel Launcher isn.t responding|Paused"
+          visible: "Viewing full screen|(?:Pixel Launcher|Quickstep) isn.t responding|Paused"
           timeout: 60000
       - runFlow:
           when:
@@ -122,10 +122,10 @@ name: Sudoku gameplay, undo, difficulty and persisted hint
             - assertNotVisible: "Viewing full screen"
       - runFlow:
           when:
-            visible: "Pixel Launcher isn.t responding"
+            visible: "(?:Pixel Launcher|Quickstep) isn.t responding"
           commands:
-            - tapOn: "Wait"
-            - assertNotVisible: "Pixel Launcher isn.t responding"
+            - tapOn: "Close app"
+            - assertNotVisible: "(?:Pixel Launcher|Quickstep) isn.t responding"
 - extendedWaitUntil:
     visible: "Paused"
     timeout: 60000

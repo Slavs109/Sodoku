@@ -7,7 +7,7 @@ name: Offline arcade navigation, 2D and Army 3D chess combat, AI, cards, puzzles
     times: 3
     commands:
       - extendedWaitUntil:
-          visible: "Viewing full screen|Pixel Launcher isn.t responding|Row .* empty"
+          visible: "Viewing full screen|(?:Pixel Launcher|Quickstep) isn.t responding|Row .* empty"
           timeout: 90000
       - runFlow:
           when:
@@ -17,10 +17,10 @@ name: Offline arcade navigation, 2D and Army 3D chess combat, AI, cards, puzzles
             - assertNotVisible: "Viewing full screen"
       - runFlow:
           when:
-            visible: "Pixel Launcher isn.t responding"
+            visible: "(?:Pixel Launcher|Quickstep) isn.t responding"
           commands:
-            - tapOn: "Wait"
-            - assertNotVisible: "Pixel Launcher isn.t responding"
+            - tapOn: "Close app"
+            - assertNotVisible: "(?:Pixel Launcher|Quickstep) isn.t responding"
 - extendedWaitUntil:
     visible: "Row .* empty"
     timeout: 90000

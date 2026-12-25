@@ -17,11 +17,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   security:
-    uses: Slavs109/android-build-tools/.github/workflows/security-scan.yml@f187e5a8387fc17d9e76abce5a079028099e9fe0
+    uses: Slavs109/android-build-tools/.github/workflows/security-scan.yml@4c3624461cc939c0da12b35db899f8572c1c71f0
   preview:
     if: ${{ github.event_name != 'workflow_dispatch' || !inputs.production }}
     needs: security
-    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@f187e5a8387fc17d9e76abce5a079028099e9fe0
+    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@4c3624461cc939c0da12b35db899f8572c1c71f0
     permissions:
       contents: write
     with:
@@ -79,7 +79,7 @@ jobs:
   production:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.production && github.ref == 'refs/heads/puzzle-arcade' }}
     needs: [security, key-check]
-    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@f187e5a8387fc17d9e76abce5a079028099e9fe0
+    uses: Slavs109/android-build-tools/.github/workflows/android-apk.yml@4c3624461cc939c0da12b35db899f8572c1c71f0
     permissions:
       contents: write
     with:
