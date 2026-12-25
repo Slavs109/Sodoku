@@ -196,8 +196,8 @@ function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i)
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const rowOf=i=>[...Array(9)].map((_,k)=>(i/9|0)*9+k),colOf=i=>[...Array(9)].map((_,k)=>k*9+i%9),boxOf=i=>{let br=(i/27|0)*3,bc=(i%9/3|0)*3;return[...Array(9)].map((_,k)=>(br+(k/3|0))*9+bc+k%3)};
 function peers(i){let s=new Set([...rowOf(i),...colOf(i),...boxOf(i)]);s.delete(i);return s}
-function buzz(ms){if(settings.haptics&&navigator.vibrate)navigator.vibrate(ms)}
-function animate(el,cls,delay){if(delay!=null)el.style.setProperty('--d',delay+'ms');el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);clearTimeout(el['t'+cls]);el['t'+cls]=setTimeout(()=>el.classList.remove(cls),(delay||0)+900)}
+function buzz(ms){if(settings.haptics&&localStorage.getItem("puzzle-arcade-haptics")!=="off"&&navigator.vibrate)navigator.vibrate(ms)}
+function animate(el,cls,delay){if(document.documentElement?.classList.contains("calm"))return;if(delay!=null)el.style.setProperty('--d',delay+'ms');el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);clearTimeout(el['t'+cls]);el['t'+cls]=setTimeout(()=>el.classList.remove(cls),(delay||0)+900)}
 
 /* ---------- puzzle generation ---------- */
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=rand()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -374,5 +374,5 @@ let mode=load('sudoku-mode',{}).mode;
 document.fonts.ready.then(()=>{if(!applyState(load(mode==='daily'?'sudoku-daily':'sudoku-save',null))){gameMode='classic';generate($('difficulty').value);reset()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!done&&solution.length&&!document.body.classList.contains('playing-chess')){paused=true;showPause();store()}});
 setInterval(()=>{if(!done&&!paused&&!overlayOpen()&&solution.length&&!document.body.classList.contains('playing-chess')){seconds++;$('time').textContent=fmt(seconds);store()}},1000);
-})();</script><script src="chess/vendor.js"></script><script src="chess/logic.js"></script><script src="chess/army-models.js"></script><script src="chess/wizard3d.js"></script><script src="chess/ui.js"></script><script src="arcade/hub.js"></script><script src="arcade/legacy-localization.js"></script><script src="arcade/feedback.js"></script></body></html>
+})();</script><script src="chess/vendor.js"></script><script src="chess/logic.js"></script><script src="chess/army-models.js"></script><script src="chess/wizard3d.js"></script><script src="chess/ui.js"></script><script src="arcade/hub.js"></script><script src="arcade/legacy-localization.js"></script><script src="arcade/feedback.js"></script><script src="arcade/town/sky.js"></script></body></html>
 

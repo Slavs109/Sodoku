@@ -27,3 +27,18 @@
 
 /* Compact, accessible category filters for a 23-game library. */
 .paper-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #bea881;border-radius:12px;background:#e8d8b6}.paper-filters[hidden]{display:none}.paper-filter{border:1px solid #bfa680;min-height:44px;padding:4px 2px;border-radius:8px;color:#5c4536;background:#fff3dc;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px #bdab88}.paper-filter[aria-pressed=true]{background:#6d8b71;color:#fff9e9;border-color:#4c6851;box-shadow:0 2px #4c6851}.paper-filter:focus-visible{outline:3px solid #315d75;outline-offset:1px}
+.arcade-options{background:#fff6df;border:1px solid #bea881;border-radius:14px;padding:0 12px;color:#584333}
+.arcade-options summary{cursor:pointer;line-height:44px;font-size:14px;font-weight:bold}
+.arcade-options button{color:inherit;border:1px solid #c6ae84;border-radius:12px;margin:3px 4px 6px 0;padding:6px 10px;min-height:44px}
+.arcade-options button[aria-pressed=true]{background:#285e54;color:#fff}
+.paper-reward{pointer-events:none;position:fixed;z-index:2000;top:max(12px,env(safe-area-inset-top));inset-inline:0;margin:auto;width:fit-content;max-width:95vw;background:#234e49;color:#fff6d9;padding:14px 20px;border:2px solid #e9bb65;border-radius:18px;box-shadow:0 5px #183832,0 12px 28px #20160944}
+.paper-reward i{position:absolute;left:50%;color:#ffb938}
+.arcade-frame-bar span{font-size:12px;white-space:nowrap}
+#arcade-frame-view[aria-busy=true] .arcade-frame-bar{background:linear-gradient(90deg,transparent,#e6bb6244,transparent) 0 0/200% 100%;animation:shine 1s infinite}
+@keyframes shine{to{background-position:200% 0}}
+@keyframes unfold{from{opacity:.25;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes toss{50%{rotate:-12deg;translate:0 -4px}}
+.arcade-card,#arcade-frame-view:not([hidden]),.paper-town:not([hidden]){animation:unfold .23s ease-out}
+.arcade-card:is(:hover,:focus-visible) .game-icon{animation:toss .52s ease-out}
+.paper-toolbar{flex-wrap:wrap}
+.large .paper-toolbar button{height:auto;white-space:normal}

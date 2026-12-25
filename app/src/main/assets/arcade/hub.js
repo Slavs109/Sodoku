@@ -20,6 +20,66 @@ const utility=document.createElement('div');utility.className='paper-utility';
 const player=document.createElement('div');player.className='paper-player';player.setAttribute('aria-live','polite');
 banner.after(player,toolbar,town,filters,list,utility);
 let mode=localStorage.getItem('puzzle-arcade-menu')==='list'?'list':'town',filter=null,active=null;
+const settings=document.createElement('details');
+settings.className='arcade-options';
+const summary=document.createElement('summary');
+summary.textContent=tr('Sound, motion & display','Sonido, movimiento y pantalla');
+settings.append(summary);
+toolbar.after(settings);
+for(const [key,en,es,on,off] of [
+ ['music','Music','Música','on','off'],['effects','Effects','Efectos','on','off'],
+ ['motion','Reduce motion','Reducir movimiento','off','auto'],
+ ['graphics','Low graphics','Gráficos sencillos','low','auto'],
+ ['text','Large labels','Texto grande','large','auto']
+]){
+ const button=document.createElement('button'),name='puzzle-arcade-'+key;
+ function refresh(){
+   const selected=localStorage.getItem(name)===on;
+   button.textContent=(selected?'✓ ':'○ ')+tr(en,es);
+   button.setAttribute('aria-pressed',String(selected));
+ }
+ button.onclick=()=>{
+   localStorage.setItem(name,localStorage.getItem(name)===on?off:on);
+   refresh();window.dispatchEvent(new Event('arcade-options'));
+ };
+ refresh();settings.append(button);
+}
+const hud=frameView.querySelector('.arcade-frame-bar span');
+const toast=document.createElement('aside');
+toast.className='paper-reward';toast.hidden=true;toast.setAttribute('role','status');
+document.body.append(toast);
+let previous=window.PuzzleProgress.active(),hideTimer,counter;
+window.addEventListener('puzzle-progress',()=>{
+ const p=window.PuzzleProgress.active(),old=previous;previous=p;
+ if(old.id!==p.id||p.wins<=old.wins)return;
+ const game=Object.keys(p.game).find(k=>p.game[k].wins>(old.game[k]?.wins||0));
+ const record=window.PuzzleProgress.mastery(game);
+ const trophy=window.PuzzleProgress.trophies(p).some((t,i)=>t.earned&&!window.PuzzleProgress.trophies(old)[i].earned);
+ const icon=games.find(g=>g[0]===(game==='sudoku'?'classic':game))?.[3]||'★';
+ const label=trophy?tr('New trophy','Nuevo trofeo'):tr('Mastery','Dominio')+' '+record.rank;
+ if(active)hud.textContent='★ '+p.xp;
+ clearTimeout(hideTimer);cancelAnimationFrame(counter);
+ toast.replaceChildren();toast.hidden=false;
+ const title=document.createElement('strong'),score=document.createElement('span');
+ title.textContent=icon+'  '+label;toast.append(title,score);
+ const start=performance.now(),calm=document.documentElement.classList.contains('calm');
+ function count(now){
+   const t=calm?1:Math.min(1,(now-start)/450);
+   score.textContent=' +'+Math.round((p.xp-old.xp)*t)+' XP   ◉ +'+Math.round((p.coins-old.coins)*t);
+   if(t<1)counter=requestAnimationFrame(count);
+ }
+ count(start);
+ if(!calm){
+   toast.animate([{transform:'translateY(-60px)',opacity:0},{transform:'translateY(5px)'},{transform:'none',opacity:1}],320);
+   for(let i=0;i<10;i++){
+     const star=document.createElement('i');star.textContent=i%2?'✦':'◆';toast.append(star);
+     star.animate([{transform:'translate(0,0)'},{transform:'translate('+(i-4.5)*32+'px,'+(40+i%3*24)+'px) rotate(150deg)',opacity:0}],{duration:700,fill:'forwards'});
+   }
+ }
+ window.dispatchEvent(new Event('arcade-win'));
+ hideTimer=setTimeout(()=>{toast.hidden=true},2300);
+});
+frame.addEventListener('load',()=>{if(active)frameView.removeAttribute('aria-busy')});
 function building(g,i){
  const [id,en,es,color,symbol]=g,b=document.createElement('button');b.type='button';b.className='paper-building';b.style.setProperty('--paper',color);b.setAttribute('aria-label',tr(en,es));b.dataset.group=id;
  const count=games.filter(x=>x[4]===id).length;
@@ -41,12 +101,17 @@ function card(g){
  const [id,en,es,icon,cat,path]=g,b=document.createElement('button');b.className='arcade-card';b.type='button';b.dataset.play=id;
  // Keep historical English accessibility identifiers in English mode.
  const english=id==='chess'?'chess':id==='nonograms'?'nonograms':id==='pinball'?'pinball':id==='holdem'?"Texas Hold'em":en;
- b.setAttribute('aria-label',tr('Play '+english,'Jugar '+es));const v=document.createElement('span');v.className='game-icon';v.setAttribute('aria-hidden','true');v.textContent=icon;let label=document.createElement('strong');label.textContent=tr(en,es);let detail=document.createElement('small');detail.textContent=id==='chess'?tr('2D + Army 3D','2D + Ejército 3D'):id==='blackjack'||id==='holdem'?tr('Virtual chips','Fichas virtuales'):(groups.find(x=>x[0]===cat)||[])[language()==='es'?2:1];b.append(v,label,detail);b.onclick=()=>play(id);return b;
+ b.setAttribute('aria-label',tr('Play '+english,'Jugar '+es));const v=document.createElement('span');v.className='game-icon';v.setAttribute('aria-hidden','true');v.textContent=icon;let label=document.createElement('strong');label.textContent=tr(en,es);let detail=document.createElement('small');detail.textContent=id==='chess'?tr('2D + Army 3D','2D + Ejército 3D'):id==='blackjack'||id==='holdem'?tr('Virtual chips','Fichas virtuales'):(groups.find(x=>x[0]===cat)||[])[language()==='es'?2:1];const stats=window.PuzzleProgress.mastery(id);
+ if(stats.wins){
+   detail.textContent='★ '+stats.rank+' · '+stats.wins+'/'+stats.next+' '+tr('wins','victorias')+' · '+tr('Best','Récord')+' '+stats.best+' · '+tr('Avg','Media')+' '+stats.average;
+   b.setAttribute('aria-description',detail.textContent);
+ }
+ b.append(v,label,detail);b.onclick=()=>play(id);return b;
 }
 function townCard(v){let b=document.createElement('button');b.className='paper-utility-btn';b.type='button';b.innerHTML='<span aria-hidden="true"></span><strong></strong>';b.firstChild.textContent=v[3];b.lastChild.textContent=tr(v[1],v[2]);b.onclick=()=>openTown(v[0],tr(v[1],v[2]));return b;}
 function draw(){
  const p=window.PuzzleProgress?.active();menu.querySelector('h1').textContent=tr('Puzzle Arcade','Arcade de puzles');banner.querySelector('h2').textContent=tr('Welcome to Paper Town','Te damos la bienvenida a Pueblo de Papel');banner.querySelector('p').textContent=tr('23 games. One little town. All yours.','23 juegos. Un pequeño pueblo. Todo tuyo.');
- player.textContent=(p?.name||tr('Player','Jugador'))+'  ·  ★ '+(p?.xp||0)+' XP  ·  ◉ '+(p?.coins||0)+' '+tr('coins','monedas');
+ player.textContent=['🧭','🛡','📚','🎨','⚙','🏹'][p.look.character]+' '+(p?.name||tr('Player','Jugador'))+'  ·  ★ '+(p?.xp||0)+' XP  ·  ◉ '+(p?.coins||0)+' '+tr('coins','monedas');
  toggle.textContent=filter?(mode==='list'?tr('All games','Todos los juegos'):tr('All buildings','Todos los edificios')):mode==='town'?tr('Browse game list','Lista de juegos'):tr('Explore Paper Town','Explorar el pueblo');toggle.setAttribute('aria-pressed',String(!filter&&mode==='list'));
  lng.textContent=language()==='en'?'Español':'English';town.hidden=!!filter||mode==='list';list.hidden=!filter&&mode==='town';filters.hidden=list.hidden;filters.setAttribute('aria-label',tr('Game categories','Categorías'));
  town.replaceChildren(...groups.map(building));const ordered=['chess','blackjack','holdem','nonograms','pinball','classic'];let all=filter?games.filter(g=>g[4]===filter):[...ordered.map(id=>games.find(g=>g[0]===id)),...games.filter(g=>!ordered.includes(g[0]))];
@@ -61,6 +126,8 @@ function stopFrame(){if(active==='lan')try{window.PuzzleNative?.stop()}catch{}ac
 function open(){document.body.classList.add('playing-chess');sudoku.hidden=true;menu.hidden=false;stopFrame();$('chess-screen').hidden=true;draw();menu.scrollTop=0}
 function back(){stopFrame();menu.hidden=true;$('chess-screen').hidden=true;sudoku.hidden=false;document.body.classList.remove('playing-chess')}
 function openFrame(path,id,title,seed,view){
+ frameView.setAttribute('aria-busy','true');
+ hud.textContent='★ '+window.PuzzleProgress.active().xp;
  active=id;menu.hidden=true;frameView.hidden=false;$('arcade-frame-title').textContent=title;frame.title=title;
  const params=new URLSearchParams({game:id,lang:language(),profile:profile()});if(Number.isInteger(seed))params.set('seed',String(seed>>>0));if(view)params.set('view',view);frame.src='arcade/'+path+'?'+params;
  try{window.PuzzleNative?.orientation(id==='pinball'||id==='blackjack'||id==='holdem'?'portrait':'sensor')}catch{}
@@ -76,7 +143,7 @@ $('chess-open').onclick=open;$('arcade-back').onclick=back;$('arcade-frame-back'
 window.addEventListener('message',ev=>{
  if(ev.source!==frame.contentWindow||!active||typeof ev.data!=='object'||!ev.data)return;
  const d=ev.data;
- if(d.type==='puzzle-complete'&&d.game===active&&games.some(g=>g[0]===d.game)&&Number.isFinite(d.score)&&d.score>=0){window.PuzzleProgress?.award(d.game,Math.min(d.score,100000),d.eventId);draw();}
+ if(d.type==='puzzle-complete'&&d.game===active&&games.some(g=>g[0]===d.game)&&Number.isFinite(d.score)&&d.score>=0){window.PuzzleProgress?.award(d.game,Math.min(d.score,100000),d.eventId);}
  if(active==='town'&&d.type==='puzzle-launch'&&games.some(g=>g[0]===d.game))play(d.game,d.seed);
  if(active==='town'&&d.type==='puzzle-profile'&&typeof d.profile==='string')location.replace(location.pathname+'?arcade=1');
 });
