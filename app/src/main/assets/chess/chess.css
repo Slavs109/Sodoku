@@ -50,3 +50,9 @@
 .ch-square{background-image:linear-gradient(145deg,#fff2 0%,transparent 50%,#18100b0b 100%)}
 .ch-piece{filter:drop-shadow(1px 2px 0 #2e211f35) drop-shadow(0 4px 2px #0004)}
 .ch-meta,.ch-moves{box-shadow:0 2px 0 #77634922}
+#chess-grid[data-board=orchid]{--light:#f8dcca;--dark:#885274}
+.ch-styles label{position:relative}
+.ch-preview{position:absolute;display:flex;right:2px;top:-5px;gap:1px}
+.ch-preview .ch-piece{width:20px;height:20px}
+.ch-piece polygon+g path,.ch-piece polygon+g circle{fill:var(--stroke);stroke:var(--fill)}
+.ch-piece polygon+g .ch-detail{fill:none}

@@ -18,10 +18,35 @@ const STREETS=['Pre-flop','Flop','Turn','River','Showdown'];
 function post(s,i,n){n=Math.min(n,s.stack[i]);s.stack[i]-=n;s.wager[i]+=n;s.pot+=n}
 function startHE(stacks=[500,500],dealer=0,d=deck()){if(stacks.some(x=>x<10))throw Error('Not enough chips');let hole=[[],[]];for(let r=0;r<2;r++)for(let i=0;i<2;i++)hole[i].push(draw(d));let s={deck:d,stack:stacks.slice(),hole,board:[],dealer,street:0,phase:'play',actor:dealer,pot:0,wager:[0,0],acted:[false,false],raises:0,message:'Blinds posted'};post(s,dealer,5);post(s,1-dealer,10);return s}
 function maxWager(s,i){return Math.min(s.wager[i]+s.stack[i],s.wager[1-i]+s.stack[1-i])}
-function legalHE(s){if(s.phase!=='play')return [];let i=s.actor,j=1-i,c=Math.max(...s.wager)-s.wager[i],bet=s.street>=2?20:10,m=maxWager(s,i);let a=c?['fold','call']:['check'];if(s.raises<3&&m>=Math.max(...s.wager)+bet&&s.stack[i]>=c+bet)a.push(c||Math.max(...s.wager)>0?'raise':'bet');return a}
+function legalHE(s){if(s.phase!=='play')return [];let i=s.actor,j=1-i,c=Math.max(...s.wager)-s.wager[i],bet=s.street>=2?20:10,m=maxWager(s,i);let a=c?['fold','call']:['check'];if(s.raises<([1,2,3].includes(s.raiseCap)?s.raiseCap:3)&&m>=Math.max(...s.wager)+bet&&s.stack[i]>=c+bet)a.push(c||Math.max(...s.wager)>0?'raise':'bet');return a}
 function award(s,winner,msg){if(winner===-1){s.stack[0]+=Math.floor(s.pot/2)+(s.pot%2&&s.dealer===1?1:0);s.stack[1]+=Math.floor(s.pot/2)+(s.pot%2&&s.dealer===0?1:0);}else s.stack[winner]+=s.pot;s.result=winner;s.awarded=s.pot;s.pot=0;s.phase='done';s.message=msg;return s}
 function advanceHE(s){if(s.street===3){let r=s.hole.map(h=>best([...h,...s.board])),c=compare(r[0],r[1]);s.ranks=r;s.street=4;return award(s,c===0?-1:c>0?0:1,c===0?'Split pot':(c>0?'You win':'Bot wins')+' · '+TYPES[r[c>0?0:1][0]])}s.street++;draw(s.deck);for(let n=0;n<(s.street===1?3:1);n++)s.board.push(draw(s.deck));s.wager=[0,0];s.acted=[false,false];s.raises=0;s.actor=1-s.dealer;if(s.stack.some(x=>x===0))return advanceHE(s);s.message=STREETS[s.street];return s}
 function actHE(s,a){if(!legalHE(s).includes(a))return s;let i=s.actor,j=1-i,c=Math.max(...s.wager)-s.wager[i];if(a==='fold')return award(s,j,i===0?'You folded':'Bot folded · You win');if(a==='call'){let n=Math.min(c,s.stack[i]);post(s,i,n);if(s.wager[i]<s.wager[j]){let refund=s.wager[j]-s.wager[i];s.wager[j]-=refund;s.pot-=refund;s.stack[j]+=refund}}if(a==='bet'||a==='raise'){post(s,i,c+(s.street>=2?20:10));s.acted[j]=false;s.raises++}s.acted[i]=true;if(s.wager[0]===s.wager[1]&&(s.acted.every(Boolean)||s.stack.some(x=>x===0)))return advanceHE(s);s.actor=j;s.message=(i===0?'You':'Bot')+' '+(a==='raise'?'raised':a==='bet'?'bet':a+'ed');return s}
-function botHE(s,rng=Math.random){let a=legalHE(s);if(!a.length)return;let h=s.hole[1],strength=s.board.length?best([...h,...s.board])[0]/8:(h[0].rank===h[1].rank?.65:Math.max(h[0].rank,h[1].rank)/25);let r=rng();if(a.includes('raise')&&strength>.35&&r<.45)return 'raise';if(a.includes('bet')&&strength>.20&&r<.45)return 'bet';if(a.includes('call'))return strength<.15&&r<.23?'fold':'call';return 'check'}
-const api={deck,total,blackjack,startBJ,bjAct,bjLegal,rank5,best,compare,TYPES,STREETS,startHE,actHE,legalHE,botHE};if(typeof module==='object'&&module.exports)module.exports=api;else root.CardEngine=api;
+// Decisions use only the acting player's cards and public information.
+function botHE(s,rng=Math.random,style='balanced'){
+ const a=legalHE(s);
+ if(!a.length)return;
+ const h=s.hole[s.actor],pair=h[0].rank===h[1].rank;
+ const strength=s.board.length?best([...h,...s.board])[0]/8:(pair?.65:Math.max(h[0].rank,h[1].rank)/25);
+ const r=rng(),bold=style==='bold',careful=style==='careful';
+ const pressure=bold?.78:careful?.28:.45;
+ const threshold=bold?.10:careful?.37:.20;
+ const push=a.includes('raise')?'raise':a.includes('bet')?'bet':null;
+ if(push&&(strength>=threshold&&r<pressure||bold&&r<.12))return push;
+ if(a.includes('call'))return strength<.15&&r<(careful?.64:bold?.1:.23)?'fold':'call';
+ return 'check';
+}
+function hintBJ(s){
+ const legal=bjLegal(s);
+ if(!legal.length)return;
+ const hand=s.hands[s.active].cards,{soft,value}=total(hand),up=s.dealer[0].rank===14?11:Math.min(10,s.dealer[0].rank);
+ if(legal.includes('split')&&[8,14].includes(hand[0].rank))return 'split';
+ if(soft){
+  if(legal.includes('double')&&value>=13&&value<=18&&up<=6&&up>=(value>=17?3:value>=15?4:5))return 'double';
+  return value>=19||value===18&&up<=8?'stand':'hit';
+ }
+ if(legal.includes('double')&&(value===11&&up<11||value===10&&up<=9||value===9&&up>=3&&up<=6))return 'double';
+ return value>=17||value>=13&&up<=6||value===12&&up>=4&&up<=6?'stand':'hit';
+}
+const api={hintBJ,deck,total,blackjack,startBJ,bjAct,bjLegal,rank5,best,compare,TYPES,STREETS,startHE,actHE,legalHE,botHE};if(typeof module==='object'&&module.exports)module.exports=api;else root.CardEngine=api;
 })(typeof globalThis==='object'?globalThis:this);

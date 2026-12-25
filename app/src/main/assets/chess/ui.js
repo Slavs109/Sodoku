@@ -21,14 +21,14 @@ const modern={
  k:'<polygon points="21,5 27,5 27,12 34,12 34,18 27,18 27,23 38,29 35,39 13,39 10,29 21,23 21,18 14,18 14,12 21,12"/>'
 };
 function svg(p,style=state.pieces){
- const content=style==='monogram'?'<circle cx="24" cy="24" r="19"/><text x="24" y="32" class="ch-letter">'+p.type.toUpperCase()+'</text>':(style==='modern'?modern:classic)[p.type];
+ const content=style==='royal'?'<polygon points="24,2 43,13 43,35 24,46 5,35 5,13"/><g transform="translate(6,6) scale(.75)">'+classic[p.type]+'</g>':style==='monogram'?'<circle cx="24" cy="24" r="19"/><text x="24" y="32" class="ch-letter">'+p.type.toUpperCase()+'</text>':(style==='modern'?modern:classic)[p.type];
  return '<svg class="ch-piece '+(p.color==='w'?'white':'black')+'" viewBox="0 0 48 48" aria-hidden="true">'+content+'</svg>';
 }
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}}
 const PROFILE_NAMES={easy:'Apprentice',normal:'Strategist',tactical:'Duelist',expert:'Grand Sorcerer'};
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let v=load(),state={pieces:['classic','modern','monogram'].includes(v.pieces)?v.pieces:'classic',board:['wood','marble','slate','emerald'].includes(v.board)?v.board:'wood',mode:v.mode==='cpu'?'cpu':'local',level:Object.prototype.hasOwnProperty.call(PROFILE_NAMES,v.level)?v.level:'normal',side:v.side==='b'?'b':'w',view:(v.view==='wizard'||v.view==='army')?'army':'classic',motion:v.motion!==false,flip:v.flip===true};
-state.variant=['960','challenge'].includes(v.variant)?v.variant:'classic';state.seed=Number.isInteger(v.seed)&&v.seed>=0&&v.seed<960?v.seed:518;state.challenge=Number.isInteger(v.challenge)&&api.CHALLENGES[v.challenge]?v.challenge:0;state.adaptive=!!v.adaptive;state.wins=Number(v.wins)||0;state.losses=Number(v.losses)||0;state.awarded=!!v.awarded;
+let v=load(),state={pieces:['classic','modern','monogram','royal'].includes(v.pieces)?v.pieces:'classic',board:['wood','marble','slate','emerald','orchid'].includes(v.board)?v.board:'wood',mode:v.mode==='cpu'?'cpu':'local',level:Object.prototype.hasOwnProperty.call(PROFILE_NAMES,v.level)?v.level:'normal',side:v.side==='b'?'b':'w',view:(v.view==='wizard'||v.view==='army')?'army':'classic',motion:v.motion!==false,flip:v.flip===true};
+state.variant=['960','challenge'].includes(v.variant)?v.variant:'classic';state.seed=Number.isInteger(v.seed)&&v.seed>=0&&v.seed<960?v.seed:518;state.challenge=Number.isInteger(v.challenge)&&api.CHALLENGES[v.challenge]?v.challenge:0;state.adaptive=!!v.adaptive;state.wins=Number(v.wins)||0;state.losses=Number(v.losses)||0;state.awarded=!!v.awarded;state.medals=Number(v.medals)||state.wins;
 function restored(moves){return api.restoreVariant(moves,state.variant,state.seed,state.variant==='challenge'?api.CHALLENGES[state.challenge].fen:null)}
 function skill(){return state.adaptive?api.adaptiveLevel(state.wins,state.losses):state.level}
 let game=restored(v.moves),selected=null,suggestion=null,pending=null,active=false,task=0,thinking=false,searchController=null,wizard=null;
@@ -42,7 +42,7 @@ function complete(){
  if(state.variant==='challenge'&&game.history().length&&!won)return;
  if(!game.isGameOver())return;
  if(state.mode==='cpu'&&state.variant!=='challenge'){if(game.isCheckmate()){if(won)state.wins++;else state.losses++}}
- state.awarded=true;save();if(won)window.PuzzleProgress?.award?.('chess',state.variant==='challenge'?150:250);
+ if(won)state.medals++;state.awarded=true;save();if(won)window.PuzzleProgress?.award?.('chess',state.variant==='challenge'?150:250);
 }
 function displayStatus(){
  if(state.variant==='challenge'&&game.history().length&&!game.isCheckmate())return tr('Not mate. Undo and try again.','No es mate. Deshaz e intenta de nuevo.');
@@ -50,11 +50,25 @@ function displayStatus(){
  if(spanish)status=status.replace('Computer thinking…','Pensando…').replace('White','Blancas').replace('Black','Negras').replace('to move','al turno').replace(' · Check',' · Jaque').replace('wins by checkmate','ganan por jaque mate').replace('Draw by stalemate','Tablas por ahogado').replace('Draw by repetition','Tablas por repetición').replace('Draw: insufficient material','Tablas: material insuficiente').replace('Draw: fifty-move rule','Tablas: regla de cincuenta jugadas');
  return status;
 }
+const orchid=new Option('','orchid'),royal=new Option('','royal');
+$('chess-theme').add(orchid);$('chess-pieces').add(royal);
+const preview=document.createElement('span');
+preview.className='ch-preview';preview.setAttribute('aria-hidden','true');
+$('chess-pieces').parentElement.append(preview);
+let camera=null;
+function updateCollection(){
+ for(const [opt,name,n] of [[orchid,tr('Orchid','Orquídea'),1],[royal,tr('Royal','Real'),3]]){
+   opt.disabled=state.medals<n;
+   opt.text=name+(opt.disabled?' · '+state.medals+'/'+n+' '+tr('wins','victorias'):' ★');
+ }
+ preview.hidden=state.view==='army';
+ preview.innerHTML=svg({type:'n',color:'w'})+svg({type:'q',color:'b'});
+}
 function render(animation=null){
   document.documentElement.lang=spanish?'es':'en';
   if(animation?.castle)animation=null;
-  complete();
-  const grid=$('chess-grid');const help=$('chess-castle-help');if(help)help.hidden=state.variant!=='960';grid.dataset.board=state.board;grid.replaceChildren();
+  complete();updateCollection();camera?.cancel();
+  const grid=$('chess-grid');const focusSquare=grid.contains(document.activeElement)?document.activeElement.dataset.square:null;const help=$('chess-castle-help');if(help)help.hidden=state.variant!=='960';grid.dataset.board=state.board;grid.replaceChildren();
   const options=selected?game.moves({square:selected,verbose:true}):[],allowed=new Set(options.map(m=>m.to)),last=game.history({verbose:true}).slice(-1)[0];
   const files=state.flip?'hgfedcba':'abcdefgh',ranks=state.flip?'12345678':'87654321';
   for(let ri=0;ri<8;ri++)for(let fi=0;fi<8;fi++){
@@ -64,7 +78,18 @@ function render(animation=null){
     if(p)b.innerHTML=svg(p);if(fi===0)b.insertAdjacentHTML('beforeend','<span class="ch-coord ch-rank" aria-hidden="true">'+ranks[ri]+'</span>');if(ri===7)b.insertAdjacentHTML('beforeend','<span class="ch-coord ch-file" aria-hidden="true">'+files[fi]+'</span>');
     b.onclick=()=>click(sq);grid.append(b);
   }
+  if(focusSquare)grid.querySelector('[data-square="'+focusSquare+'"]')?.focus({preventScroll:true});
   const viewing=state.view==='army';grid.hidden=viewing;
+  if(!viewing&&animation&&state.motion&&!reduceMotion.matches&&grid.animate){
+    const x=files.indexOf(animation.to[0]),y=ranks.indexOf(animation.to[1]);
+    const target=grid.children[y*8+x];
+    if(animation.captured){
+      grid.style.transformOrigin=((x+.5)*12.5)+'% '+((y+.5)*12.5)+'%';
+      camera=grid.animate([{transform:'scale(1)'},{transform:'scale(1.045)',offset:.35},{transform:'scale(1)'}],{duration:270,easing:'ease-out'});
+    }
+    const piece=target.querySelector('svg');
+    piece?.animate([{opacity:.5,transform:'scale(.7)'},{opacity:1,transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:210});
+  }
   $('chess-wizard').hidden=!viewing;$('chess-motion-label').hidden=!viewing;
   $('chess-2d').setAttribute('aria-pressed',String(!viewing));$('chess-3d').setAttribute('aria-pressed',String(viewing));
   $('chess-motion').checked=state.motion;$('chess-pieces').disabled=viewing;
@@ -129,7 +154,7 @@ function open(){
  const p=window.PuzzleProgress?.active?.();const id=typeof p==='string'?p:p?.id;
  const key=id&&id!=='default'?'arcade-chess-v1:'+String(id):'arcade-chess-v1';
  spanish=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('puzzle-arcade-language')||p?.lang||document.documentElement.lang)==='es';
- if(key!==KEY){cancelCPU();KEY=key;v=load();Object.assign(state,{pieces:v.pieces||'classic',board:v.board||'wood',mode:v.mode==='cpu'?'cpu':'local',level:PROFILE_NAMES[v.level]?v.level:'normal',side:v.side==='b'?'b':'w',view:['army','wizard'].includes(v.view)?'army':'classic',motion:v.motion!==false,flip:!!v.flip,variant:['960','challenge'].includes(v.variant)?v.variant:'classic',seed:Number.isInteger(v.seed)&&v.seed>=0&&v.seed<960?v.seed:518,challenge:api.CHALLENGES[v.challenge]?v.challenge:0,wins:Number(v.wins)||0,losses:Number(v.losses)||0,adaptive:!!v.adaptive,awarded:!!v.awarded});game=restored(v.moves);selected=null;suggestion=null}
+ if(key!==KEY){cancelCPU();KEY=key;v=load();Object.assign(state,{pieces:v.pieces||'classic',board:v.board||'wood',mode:v.mode==='cpu'?'cpu':'local',level:PROFILE_NAMES[v.level]?v.level:'normal',side:v.side==='b'?'b':'w',view:['army','wizard'].includes(v.view)?'army':'classic',motion:v.motion!==false,flip:!!v.flip,variant:['960','challenge'].includes(v.variant)?v.variant:'classic',seed:Number.isInteger(v.seed)&&v.seed>=0&&v.seed<960?v.seed:518,challenge:api.CHALLENGES[v.challenge]?v.challenge:0,wins:Number(v.wins)||0,losses:Number(v.losses)||0,adaptive:!!v.adaptive,medals:Number(v.medals)||Number(v.wins)||0,awarded:!!v.awarded});game=restored(v.moves);selected=null;suggestion=null}
  translateControls();
  $('arcade-menu').hidden=true;$('sudoku-screen').hidden=true;$('chess-screen').hidden=false;document.body.classList.add('playing-chess');active=true;render();schedule();
 }
@@ -147,7 +172,7 @@ $('chess-undo').onclick=()=>{
  cancelCPU();if(game.history().length){if(state.mode!=='cpu'||game.history({verbose:true}).some(m=>m.color===state.side)){game.undo();if(state.mode==='cpu')while(game.history().length&&game.turn()!==state.side)game.undo()}}
  selected=null;suggestion=null;save();render();schedule();
 };
-$('chess-hint').onclick=()=>{if(!thinking&&!game.isGameOver()){suggestion=api.chooseMove(game,'normal');selected=suggestion?.from||null;render()}};
+$('chess-hint').onclick=()=>{if(!thinking&&!game.isGameOver()){suggestion=state.variant==='challenge'?game.moves({verbose:true}).find(m=>m.san.endsWith('#')):api.chooseMove(game,'normal');selected=suggestion?.from||null;render()}};
 const variantLabel=document.createElement('label');variantLabel.className='ch-field';variantLabel.append(document.createTextNode('Variant'));
 const variantSelect=document.createElement('select');variantSelect.id='chess-variant';variantSelect.setAttribute('aria-label','Chess variant');for(const [id,name] of [['classic','Classic'],['960','Chess960'],['challenge','Mate in one challenges']])variantSelect.add(new Option(name,id));variantLabel.append(variantSelect);
 $('chess-opponent').parentElement.before(variantLabel);

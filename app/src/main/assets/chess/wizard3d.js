@@ -4,6 +4,7 @@
 const TYPES={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
 const TAU=Math.PI*2,PITCH=.89,S=Math.sin(PITCH),C=Math.cos(PITCH),D=16,F=13;
 const PALETTES={
+ orchid:["#f8dcca","#885274","#482938"],
  wood:['#d8bd8e','#6a3b30','#261d2a'],walnut:['#d8bd8e','#6a3b30','#261d2a'],
  marble:['#f5ead8','#647788','#292b36'],emerald:['#d9cd98','#32645b','#1d3532'],slate:['#cbccd6','#575d75','#202030']
 };
