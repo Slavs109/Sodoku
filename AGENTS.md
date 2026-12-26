@@ -120,3 +120,6 @@ If direct access to the other assistant is unavailable and its help would materi
 
 ## Puzzle Arcade project overrides
 Keep com.example.sudoku and original default save keys, main untouched; implement approved GAME_DESIGN.md on puzzle-arcade. Read PROJECT_STATE.md and evidence before release. Original production signer required; test preview is not upgrade-safe. Do not skip emulator gates.
+
+## Studio automated build review
+Follow the shared studio standards at https://github.com/Slavs109/android-build-tools/blob/main/AGENTS.md and https://github.com/Slavs109/android-build-tools/blob/main/docs/studio-review-automation.md. Review every new completed build attempt, including errors in otherwise successful jobs. Download the studio-build-review artifact, inspect actual evidence, use the shared review roles, prioritize actionable fixes and suggestions, implement confirmed approved-scope improvements in the authorized development branch, then retest. Keep signing, existing save data, user-approved scope and all mandatory release gates. Mark unknown evidence; never silently certify a build. Claude/Codex use the same review packet and task instructions; separate hosted provider review requires explicit repository opt-in and credentials. No automatic paid activation or auto-publish. Respect branch protections; the designated rollout branch is puzzle-arcade.

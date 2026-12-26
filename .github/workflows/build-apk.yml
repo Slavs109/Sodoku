@@ -124,4 +124,18 @@ jobs:
       KEYSTORE_PASSWORD: ${{ secrets.SUDOKU_STORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.SUDOKU_KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.SUDOKU_KEY_PASSWORD }}
-
+  studio-review:
+    needs: [security, preview, publish-preview, key-check, production]
+    if: ${{ always() && !cancelled() && (needs.security.result == 'success' || needs.security.result == 'failure' || needs.preview.result == 'success' || needs.preview.result == 'failure' || needs.publish-preview.result == 'success' || needs.publish-preview.result == 'failure' || needs.key-check.result == 'success' || needs.key-check.result == 'failure' || needs.production.result == 'success' || needs.production.result == 'failure') }}
+    permissions:
+      contents: read
+      actions: read
+    uses: Slavs109/android-build-tools/.github/workflows/studio-build-review.yml@a26aecbfd8e5e0eae6831cf31f122f2c8076ba2f
+    with:
+      source-results: '{"security":"${{ needs.security.result }}","preview":"${{ needs.preview.result }}","publish-preview":"${{ needs.publish-preview.result }}","key-check":"${{ needs.key-check.result }}","production":"${{ needs.production.result }}"}'
+      kind: android
+      authorized-branch: 'puzzle-arcade'
+      allow-hosted-ai: true
+    secrets:
+      STUDIO_CODEX_API_KEY: ${{ secrets.STUDIO_CODEX_API_KEY }}
+      STUDIO_CLAUDE_API_KEY: ${{ secrets.STUDIO_CLAUDE_API_KEY }}
