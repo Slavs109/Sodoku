@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "repository": "Slavs109/Sodoku",
+  "target_branch": "puzzle-arcade",
+  "inspected_commit": "1b9c67e441104f57622cc8baef35f7169a4d3162",
+  "mode": "android_web",
+  "markers": [
+    "app/build.gradle",
+    "app/src/main/assets/index.html",
+    "app/src/main/assets/arcade/feedback.js"
+  ],
+  "tasks": [
+    "animation",
+    "visual",
+    "ui",
+    "performance",
+    "playtest"
+  ],
+  "default_task": "ui",
+  "resource_allowlist": [
+    "gamedev-skills/awesome-gamedev-agent-skills"
+  ],
+  "scenario": "Replay Sudoku input, board transition, town progression and a chess/pinball move on the same device.",
+  "acceptance": "Preserve 23 games, offline saves, accessibility, reduced motion, input reliability and APK budget.",
+  "native_test": "Existing build-apk workflow checks Node logic, Android unit/lint and emulator; manually verify exact interaction.",
+  "art_boundary": "Paper Town and existing 2D/3D mini-game art remain; no new engine or 3D renderer."
+}
