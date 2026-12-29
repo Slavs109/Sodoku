@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Royal Study — Sudoku</title><link rel="stylesheet" href="style.css">
-<script src="advanced-bank.js" defer></script><script src="engine.js" defer></script><script src="custom.js" defer></script><script src="academy.js" defer></script><script src="state.js" defer></script><script src="app.js" defer></script>
+<script src="advanced-bank.js" defer></script><script src="engine.js" defer></script><script src="custom.js" defer></script><script src="academy.js" defer></script><script src="challenges.js" defer></script><script src="state.js" defer></script><script src="app.js" defer></script>
 </head><body>
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></symbol>
@@ -32,13 +32,13 @@
 <h1>Sudoku</h1><p class="hero-tag" data-i="tagline">A moment for the thoughtful mind.</p>
 <div class="thin-rule"></div>
 <p class="hero-copy" data-i="homeDesc">Settle into the study. Sharpen your logic with uniquely solvable puzzles and gentle, thoughtful guidance.</p>
-<div class="home-actions"><button id="resume-home" class="primary" hidden><span data-i="continue">Continue puzzle</span><span>→</span></button><button id="new-home" class="primary"><span data-i="new">New puzzle</span><span>→</span></button><button id="academy-home" class="secondary"><svg><use href="#i-book"/></svg><span data-i="academy">Academy</span></button><button id="stats-home" class="secondary"><svg><use href="#i-book"/></svg><span data-i="records">Your records</span></button></div>
+<div class="home-actions"><button id="resume-home" class="primary" hidden><span id="resume-label" data-i="continue">Continue puzzle</span><span>→</span></button><button id="new-home" class="primary"><span data-i="new">New puzzle</span><span>→</span></button><button id="challenge-home" class="secondary"><span class="diamond"></span><span data-i="challengeModes">Challenges &amp; modes</span></button><button id="academy-home" class="secondary"><svg><use href="#i-book"/></svg><span data-i="academy">Academy</span></button><button id="stats-home" class="secondary"><svg><use href="#i-book"/></svg><span data-i="records">Your records</span></button></div>
 </div>
 <aside class="home-ledger"><p class="eyebrow" data-i="career">YOUR STUDY RECORD</p><div class="ledger-grid"><div><strong id="home-completed">0</strong><span data-i="completed">Solved</span></div><div><strong id="home-best">—</strong><span data-i="best">Best time</span></div></div><p data-i="offline">Private · Offline · No ads</p></aside>
 </main>
 <main id="game-view" class="game-screen" hidden>
-<div class="play-head"><div><p class="eyebrow"><span data-i="classic">CLASSIC SUDOKU</span><span class="divider-dot"></span><span id="difficulty-label">Beginner</span></p><h2 data-i="puzzleTitle">The Royal Grid</h2></div><button id="pause" class="icon-text secondary" aria-label="Pause"><svg><use href="#i-pause"/></svg><span data-i="pause">Pause</span></button></div>
-<div class="stats-strip"><div><span data-i="time">TIME</span><strong id="timer">00:00</strong></div><div><span data-i="mistakes">MISTAKES</span><strong id="mistake-count">0</strong></div><div><span data-i="filled">FILLED</span><strong id="filled-count">0/81</strong></div></div>
+<div class="play-head"><div><p class="eyebrow"><span id="game-kind-label" data-i="classic">CLASSIC SUDOKU</span><span class="divider-dot"></span><span id="difficulty-label">Beginner</span></p><h2 data-i="puzzleTitle">The Royal Grid</h2></div><button id="pause" class="icon-text secondary" aria-label="Pause"><svg><use href="#i-pause"/></svg><span data-i="pause">Pause</span></button></div>
+<div class="stats-strip"><div><span id="timer-label" data-i="time">TIME</span><strong id="timer">00:00</strong></div><div><span data-i="mistakes">MISTAKES</span><strong id="mistake-count">0</strong></div><div><span data-i="filled">FILLED</span><strong id="filled-count">0/81</strong></div></div>
 <section class="board-panel" id="board-panel"><div class="book-board"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div id="board" class="board" role="grid" aria-label="Sudoku grid" aria-rowcount="9" aria-colcount="9"></div><div class="board-inscription"><span>✦</span><span data-i="boardRule">EVERY ROW · COLUMN · BOX</span><span>✦</span></div></div>
 <div class="progress-row"><div class="progress-track"><i id="progress"></i></div><span id="progress-label">0%</span></div>
 </section>

@@ -5,3 +5,5 @@ Separate premium-sudoku subproject; existing Puzzle Arcade remains untouched. Op
 Classic now supports seven strategy-rated tiers, including independently tested original advanced puzzles. See ADVANCED_TECHNIQUES.md for algorithm, proof UI and corpus reproduction. This is still an internal master candidate only.
 
 The Classic master supports an editable custom puzzle composer with strict 81-slot import and independently verified unique-solution proof, and an interactive 16-lesson Academy with original exercises. Custom wins and Academy mastery are separate from generated-puzzle records; old saves remain compatible. See CUSTOM_AND_ACADEMY.md.
+
+Classic challenge ledger now includes deterministic UTC daily Medium and weekly Hard (Monday UTC), independent saved unfinished-period resumes, real timed countdown, relaxation, and hardcore rule sets. Historic detailed challenge records roll into per-kind aggregate totals after the 1600 most recent exact records; no artificial permanent record-cap lock. See CHALLENGE_MODES.md. Browser verification is not Android release verification.

@@ -1,27 +1,27 @@
 ----------
-1. WARNING in app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 42)
+1. WARNING in /workspace/scratch/3c0f237d5985/royal-study-challenges/final-candidate/app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 42)
 	getWindow().setStatusBarColor(Color.rgb(30,20,15));
-	            ^^^^^^^^^^^^^^^^^
+	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The method setStatusBarColor(int) from the type Window is deprecated
 ----------
-2. WARNING in app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 43)
+2. WARNING in /workspace/scratch/3c0f237d5985/royal-study-challenges/final-candidate/app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 43)
 	getWindow().setNavigationBarColor(Color.rgb(30,20,15));
-	            ^^^^^^^^^^^^^^^^^^^^^
+	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The method setNavigationBarColor(int) from the type Window is deprecated
 ----------
-3. WARNING in app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 57)
+3. WARNING in /workspace/scratch/3c0f237d5985/royal-study-challenges/final-candidate/app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 57)
 	s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
-	  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The method setAllowFileAccessFromFileURLs(boolean) from the type WebSettings is deprecated
 ----------
-4. WARNING in app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 57)
+4. WARNING in /workspace/scratch/3c0f237d5985/royal-study-challenges/final-candidate/app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 57)
 	s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
-	                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The method setAllowUniversalAccessFromFileURLs(boolean) from the type WebSettings is deprecated
 ----------
-5. WARNING in app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 81)
+5. WARNING in /workspace/scratch/3c0f237d5985/royal-study-challenges/final-candidate/app/src/main/java/com/slavs109/premiumsudoku/MainActivity.java (at line 81)
 	getWindow().setDecorFitsSystemWindows(false);
-	            ^^^^^^^^^^^^^^^^^^^^^^^^^
+	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The method setDecorFitsSystemWindows(boolean) from the type Window is deprecated
 ----------
 5 problems (5 warnings)
@@ -43,4 +43,4 @@ Signer #1 public key SHA-256 digest: 4ca8391c192d9f3a28930a74976501b1b1429676e15
 Signer #1 public key SHA-1 digest: 5c09aed70d9a9df5e6d9bd3ed88f26a769364f15
 Signer #1 public key MD5 digest: 0dfb9a6b335f7967ff11d43c63e7393f
 package: com.slavs109.premiumsudoku
-baf3a8751172d0486cae0fd3d973556d1dfdbb6062c27acb65134edad16266b3  out/premium-sudoku-0.3.0-master-5-preview.apk
+b56bc6761e45df839ee5b2d64434159f8d6d48b605b5ab13e28b2e32817be03e  /workspace/scratch/3c0f237d5985/royal-study-challenges/final-candidate/out/premium-sudoku-0.4.0-master-6-preview.apk

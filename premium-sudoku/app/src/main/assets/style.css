@@ -179,3 +179,67 @@ dialog[data-kind=custom] .close,dialog[data-kind=academyLesson] .close{position:
  dialog[data-kind=custom] #modal-title,dialog[data-kind=academyLesson] #modal-title{position:sticky;top:0;z-index:4;display:flex;align-items:center;min-height:46px;padding:4px 52px 4px 0;margin:0 0 5px;background:#2c2117;font-size:26px;line-height:1.12}
  dialog[data-kind=custom] .close,dialog[data-kind=academyLesson] .close{margin:0 0 -46px 0}
 }
+
+/* Offline challenge ledger and isolated mode selector. Keep the tactile palette. */
+.challenge-cards{display:grid;gap:10px;margin:10px 0 18px}
+.challenge-card{padding:13px;border:1px solid #a4814a85;border-radius:8px;background:#21170de0;box-shadow:inset 0 1px #a9834c22;display:grid;gap:8px}
+.challenge-card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px}
+.challenge-card-head strong{font-family:var(--title);font-size:19px;color:#f3dab0}
+.challenge-card-head small{font-size:12px;color:var(--muted)}
+.challenge-card .challenge-status{font-size:13px;margin:0;color:var(--gold)}
+.challenge-card button{min-height:44px}
+.challenge-modes{display:grid;gap:8px;margin:5px 0 16px}
+.challenge-modes .level-row{margin-top:0;min-height:60px}
+.challenge-clock{font-size:12px!important;margin-block:3px 8px!important}
+.challenge-alert{padding:9px 10px;border:1px solid #d6a76d;border-radius:5px;background:#5a371a;color:#fff0d0!important}
+#modal[data-kind="challenges"] .modal-frame,#modal[data-kind="mode"] .modal-frame{padding-bottom:16px}
+@media(orientation:landscape) and (min-width:650px){
+ #modal[data-kind="challenges"]{max-width:min(96vw,840px)}
+ #modal[data-kind="challenges"] .challenge-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #modal[data-kind="challenges"] .challenge-modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #modal[data-kind="challenges"] .challenge-modes .level-row{align-items:flex-start;padding:9px}
+ #modal[data-kind="challenges"] .modal-frame{padding:15px}
+}
+/* Two secondary tiles keep new challenge entry actionable on a short phone. */
+.home-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
+.home-actions #resume-home,.home-actions #new-home,.home-actions #challenge-home{grid-column:1/-1}
+.home-actions #academy-home,.home-actions #stats-home{padding:10px 8px}
+.home-actions #resume-label{text-align:left}
+.play-head .eyebrow{line-height:1.3;overflow-wrap:anywhere}
+@media(max-width:380px){.home-actions #academy-home,.home-actions #stats-home{font-size:13px}}
+@media(orientation:landscape) and (max-height:430px){
+ #modal[data-kind="challenges"] .modal-frame{padding:9px 12px}
+ #modal[data-kind="challenges"] #modal-content>h2{font-size:23px;margin-block:3px}
+ #modal[data-kind="challenges"] #modal-content>p{margin-block:3px;font-size:12px;line-height:1.3}
+ #modal[data-kind="challenges"] .challenge-cards{margin:5px 0 7px}
+ #modal[data-kind="challenges"] .challenge-card{padding:7px 9px;gap:4px}
+ #modal[data-kind="challenges"] .challenge-card-head strong{font-size:16px}
+ #modal[data-kind="challenges"] .close{position:sticky;top:0;float:right;z-index:3;background:#302017;border:1px solid #a4814a85}
+}
+/* In a short, wide viewport the right console can fit nine ≥44px keys
+   across; avoid a second cropped keypad row at 780×330. */
+@media(orientation:landscape) and (min-width:750px) and (max-height:430px){
+ .numbers{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+ .number-tile{min-height:44px}
+ .number-tile strong{font-size:21px}
+ .game-screen{row-gap:3px}
+ .console{gap:3px}
+ .number-heading{min-height:44px}
+}
+/* Compact portrait: keep header, board and all action/number tiles together
+   without shrinking the primary grid or button hit area. Tutor remains below. */
+@media(orientation:portrait) and (max-height:820px){
+ .topbar{min-height:52px}
+ .game-screen{margin-top:7px;gap:5px}
+ .play-head{padding:0;gap:6px}
+ .play-head .eyebrow{font-size:10px;letter-spacing:.45px;margin-bottom:2px}
+ .play-head h2{font-size:26px}
+ .stats-strip{margin:0;padding:6px 0}
+ .stats-strip strong{font-size:16px}
+ .board-panel .progress-row{margin-block:4px 2px}
+ .console{gap:4px}
+ .tool{min-height:48px}
+ .number-tile{min-height:52px}
+ .number-heading{min-height:44px}
+ .coach{margin-top:4px}
+}
