@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "stages": {
+    "concept": {
+      "evidence": {
+        "design": "GAME_DESIGN.md",
+        "references": "REFERENCES.md"
+      },
+      "owner_approval": "Create a premium-quality Android Sudoku game ... Use the existing Slavs109/Sodoku repository ... Create a dedicated premium-sudoku development branch and preserve the existing Puzzle Arcade project.",
+      "passed_commit": "ce503c364c5140fd959b68cd4759ba66c9b00eb0"
+    },
+    "prototype": {
+      "evidence": {
+        "build": "README.md"
+      }
+    }
+  }
+}

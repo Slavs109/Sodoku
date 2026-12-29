@@ -1,0 +1,8 @@
+/out/
+/.gradle/
+/app/build/
+/node_modules/
+*.jks
+*.p12
+*.keystore
+*.apk

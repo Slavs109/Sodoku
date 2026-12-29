@@ -1,0 +1,13 @@
+appId: com.slavs109.premiumsudoku
+---
+- launchApp
+- assertVisible: "Sudoku"
+- tapOn: "New puzzle"
+- assertVisible: "Classic Sudoku"
+- tapOn: "Beginner"
+- assertVisible: "Notes"
+- tapOn: "Notes"
+- tapOn: "Pause"
+- assertVisible: "Game paused"
+- tapOn: "Resume"
+- assertVisible: "Undo"

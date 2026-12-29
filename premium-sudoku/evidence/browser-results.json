@@ -1,0 +1,42 @@
+{
+  "assertions": [
+    "Engine and state available",
+    "81 real playable grid cells",
+    "all supported levels strategy-rated",
+    "given immutable",
+    "manual pencil note",
+    "undo pencil note",
+    "redo pencil note",
+    "logical hint shown",
+    "deduction applied",
+    "pause visible",
+    "Spanish visible",
+    "Spanish control label",
+    "landscape board visible horizontally",
+    "landscape keypad visible horizontally",
+    "automatic resume retains values",
+    "automatic resume retains notes",
+    "win screen actual",
+    "statistics recorded once",
+    "separate profiles",
+    "no JavaScript or browser console errors"
+  ],
+  "errors": [],
+  "bounds": {
+    "board": [
+      121,
+      167.296875,
+      337,
+      383.296875
+    ],
+    "numbers": [
+      473.75,
+      158.3125,
+      826,
+      325.3125
+    ],
+    "vw": 844,
+    "vh": 390,
+    "scroll": 451
+  }
+}

@@ -1,0 +1,9 @@
+path,source,rights,sha256,verification
+app/src/main/assets/art/walnut.webp,.studio/authoring/materials.py,Original studio-authored; no external materials,00f2c679c320c9b66e33f8a28492f0dcbb12a42e4565683cdf059482b8ad4b93,browser renders
+app/src/main/assets/art/ivory.webp,.studio/authoring/materials.py,Original studio-authored; no external materials,ae98f368ca33926edb45362a44d47453e49fad01646f2d7851b96aa19a4b0a87,browser renders
+app/src/main/assets/audio/music.ogg,.studio/authoring/audio_original.py,Original studio-authored; no external materials,19f389a034f9811a9f17f4425c777625bfa6a1a5e1e8a205baef88fc45432904,original file encoded; listening/device check pending
+app/src/main/assets/audio/fireplace.ogg,.studio/authoring/audio_original.py,Original studio-authored; no external materials,7423df9282e80befd38d106491402c63b5d793b48bec68b8910b2b9029a3a0a3,original file encoded; listening/device check pending
+app/src/main/assets/fonts/fraunces-OFL.txt,Slavs109/Sodoku existing studio/Arcade assets at ce503c364c5140fd959b68cd4759ba66c9b00eb0,SIL OFL (bundled text),bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b,browser renders
+app/src/main/assets/fonts/atkinson.woff2,Slavs109/Sodoku existing studio/Arcade assets at ce503c364c5140fd959b68cd4759ba66c9b00eb0,SIL OFL (bundled text),18b2a1a39a2fa298b0ba5390aca68462669826c90925656f1c1f6796e0e1bbaf,browser renders
+app/src/main/assets/fonts/fraunces-latin-opsz-normal.woff2,Slavs109/Sodoku existing studio/Arcade assets at ce503c364c5140fd959b68cd4759ba66c9b00eb0,SIL OFL (bundled text),7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783,browser renders
+app/src/main/assets/fonts/atkinsonhyperlegiblenext-OFL.txt,Slavs109/Sodoku existing studio/Arcade assets at ce503c364c5140fd959b68cd4759ba66c9b00eb0,SIL OFL (bundled text),aca6a428580965d2297d1b718042dd427c2a9443ece3b0d02d758e161e0c4030,browser renders

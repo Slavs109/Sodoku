@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "repository": "Slavs109/Sodoku",
+  "target_branch": "premium-sudoku",
+  "inspected_commit": "ce503c364c5140fd959b68cd4759ba66c9b00eb0",
+  "mode": "android_web",
+  "markers": [
+    "app/build.gradle",
+    "app/src/main/assets/index.html",
+    "app/src/main/assets/engine.js"
+  ],
+  "tasks": [
+    "animation",
+    "visual",
+    "ui",
+    "performance",
+    "playtest"
+  ],
+  "default_task": "ui",
+  "resource_allowlist": [
+    "gamedev-skills/awesome-gamedev-agent-skills"
+  ],
+  "scenario": "Classic seeded puzzle, manual and automatic notes, explained hint, undo/redo, rotate, save, resume and solve.",
+  "acceptance": "Separate offline native package, four verified strategy levels, premium walnut master, preserved Arcade app, no unsupported variant buttons.",
+  "native_test": "Node tests and actual browser tests; signed local preview, Android emulator installation pending isolated available device.",
+  "art_boundary": "Royal walnut, inlaid ivory and gold original handcrafted study master theme. No mass production before visual slice approval."
+}

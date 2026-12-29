@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace = 'com.slavs109.premiumsudoku'
+    compileSdk = 35
+    defaultConfig {
+        applicationId = 'com.slavs109.premiumsudoku'
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = '0.1.0-master'
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    // Production signing deliberately remains unconfigured: approved original
+    // Arcade identity is never repurposed for this separate application.
+}

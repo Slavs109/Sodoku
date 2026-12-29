@@ -1,0 +1,22 @@
+Archive:  /workspace/scratch/3c0f237d5985/premium-sudoku-work/source/premium-sudoku/out/premium-sudoku-0.1.0-master-1-preview.apk
+    testing: AndroidManifest.xml      OK
+    testing: res/drawable/ic_app.xml   OK
+    testing: resources.arsc           OK
+    testing: assets/app.js            OK
+    testing: assets/art/ivory.webp    OK
+    testing: assets/art/walnut.webp   OK
+    testing: assets/audio/fireplace.ogg   OK
+    testing: assets/audio/music.ogg   OK
+    testing: assets/engine.js         OK
+    testing: assets/fonts/atkinson.woff2   OK
+    testing: assets/fonts/atkinsonhyperlegiblenext-OFL.txt   OK
+    testing: assets/fonts/fraunces-OFL.txt   OK
+    testing: assets/fonts/fraunces-latin-opsz-normal.woff2   OK
+    testing: assets/index.html        OK
+    testing: assets/state.js          OK
+    testing: assets/style.css         OK
+    testing: classes.dex              OK
+    testing: META-INF/SUDOKU-P.SF     OK
+    testing: META-INF/SUDOKU-P.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of /workspace/scratch/3c0f237d5985/premium-sudoku-work/source/premium-sudoku/out/premium-sudoku-0.1.0-master-1-preview.apk.
