@@ -1,4 +1,4 @@
-Archive:  /workspace/scratch/3c0f237d5985/premium-sudoku-work/source/premium-sudoku/out/premium-sudoku-0.1.1-master-2-preview.apk
+Archive:  /workspace/scratch/3c0f237d5985/premium-sudoku-work/master-repair/premium-sudoku/out/premium-sudoku-0.1.2-master-3-preview.apk
     testing: AndroidManifest.xml      OK
     testing: res/drawable/ic_app.xml   OK
     testing: resources.arsc           OK
@@ -19,4 +19,4 @@ Archive:  /workspace/scratch/3c0f237d5985/premium-sudoku-work/source/premium-sud
     testing: META-INF/SUDOKU-P.SF     OK
     testing: META-INF/SUDOKU-P.RSA    OK
     testing: META-INF/MANIFEST.MF     OK
-No errors detected in compressed data of /workspace/scratch/3c0f237d5985/premium-sudoku-work/source/premium-sudoku/out/premium-sudoku-0.1.1-master-2-preview.apk.
+No errors detected in compressed data of /workspace/scratch/3c0f237d5985/premium-sudoku-work/master-repair/premium-sudoku/out/premium-sudoku-0.1.2-master-3-preview.apk.

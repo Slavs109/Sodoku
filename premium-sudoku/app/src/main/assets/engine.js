@@ -167,7 +167,16 @@ function analyze(board,includeSteps=false){
  const out={valid,solved,difficulty:solved?levels[maxRank]:'unrated',stepCount,placements,eliminated,techniques,maxTechnique:stepCount?maxTechnique:null,solution:solved?state.board.slice():null};
  out.steps=includeSteps?steps:stepCount;return out;
 }
-function hint(board){const s=initial(board);if(!s)return null;const consistency=countSolutions(board,1,90000);return !consistency.aborted&&consistency.count>0?next(s):null}
+// Replay a deterministic prefix of verified eliminations on the same board.
+ // Manual pencil notes are never used as logical constraints.
+function eliminationState(board,depth){
+ if(!Number.isInteger(depth)||depth<0||depth>729)return null;
+ const s=initial(board);if(!s)return null;
+ for(let n=0;n<depth;n++){const h=next(s);if(!h||h.kind!=='eliminate'||!applyStep(s,h))return null;}
+ return s;
+}
+function hint(board,depth=0){const s=eliminationState(board,depth);if(!s)return null;const consistency=countSolutions(board,1,90000);return !consistency.aborted&&consistency.count>0?next(s):null}
+function logicalCandidates(board,depth=0){const s=eliminationState(board,depth);return s?s.cm.slice():null}
 // Generate from randomized exact solution (MRV), then remove clues only after
 // proving uniqueness. Clue count is a search heuristic, never a rating.
 function randomSolution(rng){return countSolutions(Array(81).fill(0),1,300000,rng).solution}
@@ -229,5 +238,5 @@ function generate(level='easy',seed=0){
  if(proof.aborted||proof.count!==1||!chosen.analysis.solved||chosen.analysis.difficulty!==level||proof.solution.join('')!==chosen.solution.join(''))throw new Error('Puzzle verification failed');
  return {puzzle:chosen.puzzle,solution:chosen.solution,difficulty:level,seed:normalized,analysis:chosen.analysis};
 }
-return Object.freeze({levels:Object.freeze(levels),hash,seeded,validBoard,isComplete,candidates,countSolutions,hint,analyze,generate,units:Object.freeze(units.map(u=>Object.freeze(u.slice())))});
+return Object.freeze({levels:Object.freeze(levels),hash,seeded,validBoard,isComplete,candidates,countSolutions,hint,logicalCandidates,analyze,generate,units:Object.freeze(units.map(u=>Object.freeze(u.slice())))});
 });

@@ -48,6 +48,32 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  g=await game();for(let i=0;i<81;i++)if(!g.puzzle[i]&&g.values[i]!==g.solution[i]){await page.locator('[data-cell="'+i+'"]').tap();await page.locator('[data-number="'+g.solution[i]+'"]').tap()}
  check('win screen actual',await page.getByRole('heading',{name:'Puzzle mastered'}).isVisible());check('statistics recorded once',await page.evaluate(()=>JSON.parse(localStorage.getItem('royal-study-v1')).profiles.p1.stats.completed===1));await ss('06-victory-portrait');
  await page.locator('#modal').getByRole('button',{name:'Back to study',exact:true}).tap();await page.locator('#profile-link').tap();await page.getByRole('textbox',{name:'Enter name'}).fill('Ada');await page.getByRole('button',{name:'Add profile'}).tap();check('separate profiles',await page.evaluate(()=>{let x=JSON.parse(localStorage.getItem('royal-study-v1'));return Object.keys(x.profiles).length===2&&x.active==='p2'&&x.profiles.p1.stats.completed===1&&!x.profiles.p2.game}));
+ // Actual restore UI and simulated quota failure (no fake success and no live-state mutation).
+ const original=await page.evaluate(()=>localStorage.getItem(RoyalState.KEY));
+ const alternate=await page.evaluate(()=>{const a=JSON.parse(localStorage.getItem(RoyalState.KEY));a.profiles.p2.name='Restored Scholar';return RoyalState.exportBackup(a)});
+ await page.locator('#settings-link').tap();await page.getByRole('button',{name:'Export / restore backup'}).tap();
+ await page.getByRole('textbox',{name:'Save backup'}).fill(alternate);await page.getByRole('button',{name:'Validate & restore'}).tap();
+ await page.evaluate(()=>{window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===RoyalState.KEY)throw new Error('quota fixture');return originalSet.call(this,k,v)}});
+ await page.getByRole('button',{name:'Validate & restore'}).tap();
+ check('failed backup write stays on confirmation',await page.getByRole('dialog').isVisible());
+ check('failed backup write preserves exact primary',await page.evaluate(()=>localStorage.getItem(RoyalState.KEY))===original);
+ check('failed restore does not change displayed profile',(await page.locator('#profile-name').innerText())==='Ada');
+ check('restore write failure is explicitly shown',(await page.locator('#toast').innerText()).includes('Storage unavailable'));
+ await page.evaluate(()=>{Storage.prototype.setItem=originalSet});
+ await page.getByRole('button',{name:'Validate & restore'}).tap();
+ check('verified restore changes profile after durable write',(await page.locator('#profile-name').innerText())==='Restored Scholar');
+ check('restored profile actually persisted',await page.evaluate(()=>JSON.parse(localStorage.getItem(RoyalState.KEY)).profiles.p2.name==='Restored Scholar'));
+ // When neither copy can validate, loading never overwrites original bytes.
+ const damagedContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ const damagedPage=await damagedContext.newPage();
+ await damagedPage.addInitScript(()=>{localStorage.setItem('royal-study-v1','{damaged-primary');localStorage.setItem('royal-study-v1-previous','{damaged-previous')});
+ await damagedPage.goto(url);await damagedPage.getByRole('heading',{name:'Saved progress needs recovery'}).waitFor();
+ check('both corrupted saves open recovery dialog',await damagedPage.getByRole('heading',{name:'Saved progress needs recovery'}).isVisible());
+ const raw=JSON.parse(await damagedPage.getByRole('textbox',{name:'Copy original recovery data'}).inputValue());
+ check('original bytes available for recovery',raw.primary==='{damaged-primary'&&raw.previous==='{damaged-previous');
+ await damagedPage.evaluate(()=>window.RoyalStudy.background());
+ check('background autosave does not replace corrupted originals',await damagedPage.evaluate(()=>localStorage.getItem(RoyalState.KEY)==='{damaged-primary'&&localStorage.getItem(RoyalState.BACKUP)==='{damaged-previous'));
+ await damagedContext.close();
  check('no JavaScript or browser console errors',errors.length===0);
  fs.writeFileSync('evidence/browser-results.json',JSON.stringify({assertions,errors,bounds,viewportChecks},null,2));console.log('Browser master:',assertions.length,'assertions passed',JSON.stringify(bounds));await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

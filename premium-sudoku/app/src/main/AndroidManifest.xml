@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:label="Sudoku Royal Study" android:icon="@drawable/ic_app"
       android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false"
-      android:allowBackup="false" android:supportsRtl="true">
+      android:allowBackup="false" android:supportsRtl="true" android:enableOnBackInvokedCallback="true">
         <activity android:name=".MainActivity" android:exported="true"
           android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection"
           android:windowSoftInputMode="adjustResize">

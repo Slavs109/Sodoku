@@ -1,21 +1,29 @@
-✔ beginner: deterministic generation, strategy classification, independent exact uniqueness and truthful deductions across 16 seeds (102.891414ms)
-✔ easy: deterministic generation, strategy classification, independent exact uniqueness and truthful deductions across 16 seeds (507.733322ms)
-✔ medium: deterministic generation, strategy classification, independent exact uniqueness and truthful deductions across 16 seeds (1800.511353ms)
-✔ hard: deterministic generation, strategy classification, independent exact uniqueness and truthful deductions across 16 seeds (1986.712184ms)
-✔ strict full-grid and malformed-input validation; no false uniqueness (3.118889ms)
-✔ contradiction despite no duplicate givens; multiple solutions; explicit budget abort (1.620206ms)
-✔ naked single rationale proves candidate; user-invalid board never exposes stored solution (4.589247ms)
-✔ seed string hashing is deterministic and explicit analysis rating differs by technique (309.208591ms)
-✔ separate profiles, strict automatic saves and exact notes/timer/undo round trip (24.930175ms)
-✔ givens immutable; notes, undo, redo; errors count as actual attempts even after undo (8.941581ms)
-✔ candidate notes calculated, auto clear only peer digits, and actual deduction (6.655352ms)
-✔ checksummed backup rejects tampering and invalid puzzle; corrupt primary recovers previous exact save (11.86962ms)
-✔ statistics only count a real unique solution win once; three-mistake failure (20.679295ms)
-ℹ tests 13
+✔ beginner: deterministic generation, strategy classification, independent exact uniqueness and truthful deductions across 16 seeds (127.665295ms)
+✔ easy: deterministic generation, strategy classification, independent exact uniqueness and truthful deductions across 16 seeds (663.168766ms)
+✔ medium: deterministic generation, strategy classification, independent exact uniqueness and truthful deductions across 16 seeds (1804.069589ms)
+✔ hard: deterministic generation, strategy classification, independent exact uniqueness and truthful deductions across 16 seeds (2100.481942ms)
+✔ strict full-grid and malformed-input validation; no false uniqueness (4.343352ms)
+✔ contradiction despite no duplicate givens; multiple solutions; explicit budget abort (2.662426ms)
+✔ naked single rationale proves candidate; user-invalid board never exposes stored solution (8.739629ms)
+✔ seed string hashing is deterministic and explicit analysis rating differs by technique (398.196727ms)
+✔ separate profiles, strict automatic saves and exact notes/timer/undo round trip (37.934653ms)
+✔ givens immutable; notes, undo, redo; errors count as actual attempts even after undo (4.857247ms)
+✔ candidate notes calculated, auto clear only peer digits, and actual deduction (7.012823ms)
+✔ checksummed backup rejects tampering and invalid puzzle; corrupt primary recovers previous exact save (5.590422ms)
+✔ statistics only count a real unique solution win once; three-mistake failure (9.552929ms)
+✔ shallow-valid damaged primary never replaces a deep-valid backup after recovery (6.761529ms)
+✔ failed durable write never reports success and retains previous verified save (3.014041ms)
+✔ finish rejects fabricated results; restore rejects inconsistent statistics (2.116833ms)
+✔ Hard tutor replays verified elimination steps and completes real puzzles without repeating dead hints (557.456273ms)
+✔ both unreadable saves are detected without mutating stored originals (1.088382ms)
+✔ duplicate unchanged autosaves retain the previous distinct verified revision (2.148481ms)
+✔ explicit restore after both damaged copies seeds a verified fallback immediately; unchanged save repairs damaged fallback (0.998547ms)
+✔ failed explicit restore from damaged copies retains primary and previous raw bytes (0.794569ms)
+ℹ tests 21
 ℹ suites 0
-ℹ pass 13
+ℹ pass 21
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 4902.184351
+ℹ duration_ms 5331.1185
