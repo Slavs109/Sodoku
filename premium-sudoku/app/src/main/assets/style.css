@@ -84,3 +84,15 @@ html[data-text=large] .number-tile strong{font-size:29px}
 @media(max-width:380px) and (orientation:portrait){.number-heading .plain{min-height:44px}.game-screen{gap:6px}.stats-strip{margin-bottom:0}}
 
 .board-row{display:contents}
+
+/* Advanced logical proof markers distinguish linked groups and chain order
+   by text as well as color, and never cover region dividers. */
+.cell[data-proof]::after{content:attr(data-proof);position:absolute;right:2px;top:1px;min-width:10px;height:10px;border:1px solid #5b421f;background:#fff6df;color:#40250f;border-radius:3px;font:700 8px/9px var(--body);text-align:center;pointer-events:none}
+.cell[data-proof="B"]::after{border-radius:50%;background:#392916;color:#fff4d4;border-color:#9d793c}
+
+.proof-details{margin-top:5px;font-size:12px;line-height:1.35;color:#f3ddad}
+.proof-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;list-style:none;color:#f2d38e}
+.proof-details summary::before{content:"▸";margin-right:7px}
+.proof-details[open] summary::before{content:"▾"}
+.proof-links{padding-left:18px;margin:0 0 8px;max-height:150px;overflow:auto;scrollbar-width:thin}
+.proof-links li{padding:3px 0;color:#e0cbab}

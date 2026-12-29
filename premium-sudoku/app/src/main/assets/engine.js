@@ -46,14 +46,16 @@ function countSolutions(board,limit=2,budget=300000,rng=null){
  }
  rec();return {count,aborted,solution,nodes};
 }
-const levels=['beginner','easy','medium','hard'];
-const rank={'naked-single':0,'hidden-single':1,'pointing':2,'claiming':2,'naked-pair':2,'hidden-pair':2,'naked-triple':3,'hidden-triple':3,'x-wing':3,'xy-wing':3,'swordfish':3};
+const levels=['beginner','easy','medium','hard','expert','master','grandmaster'];
+const rank={'naked-single':0,'hidden-single':1,'pointing':2,'claiming':2,'naked-pair':2,'hidden-pair':2,'naked-triple':3,'hidden-triple':3,'x-wing':3,'xy-wing':3,'swordfish':3,'xyz-wing':4,'color-trap':4,'color-wrap':4,'xy-chain':5,'long-xy-chain':6};
 const labels={
  'naked-single':['Naked single','Single desnudo'],'hidden-single':['Hidden single','Single oculto'],
  'pointing':['Pointing candidates','Candidatos apuntadores'],'claiming':['Box-line reduction','Reducción bloque-línea'],
  'naked-pair':['Naked pair','Par desnudo'],'hidden-pair':['Hidden pair','Par oculto'],
  'naked-triple':['Naked triple','Trío desnudo'],'hidden-triple':['Hidden triple','Trío oculto'],
- 'x-wing':['X-Wing','X-Wing'],'xy-wing':['XY-Wing','XY-Wing'],'swordfish':['Swordfish','Swordfish']
+ 'x-wing':['X-Wing','X-Wing'],'xy-wing':['XY-Wing','XY-Wing'],'swordfish':['Swordfish','Swordfish'],
+ 'xyz-wing':['XYZ-Wing','XYZ-Wing'],'color-trap':['Simple coloring: trap','Coloreo simple: trampa'],
+ 'color-wrap':['Simple coloring: contradiction','Coloreo simple: contradicción'],'xy-chain':['XY-Chain','Cadena XY'],'long-xy-chain':['Extended XY-Chain','Cadena XY extendida']
 };
 const loc=i=>['r'+(rOf(i)+1)+'c'+(cOf(i)+1),'f'+(rOf(i)+1)+'c'+(cOf(i)+1)];
 const unitName=u=>u<9?['row '+(u+1),'fila '+(u+1)]:u<18?['column '+(u-8),'columna '+(u-8)]:['box '+(u-17),'bloque '+(u-17)];
@@ -75,7 +77,7 @@ function initial(board){
  const used=masks(board);if(!used)return null;
  return {board:board.slice(),cm:indices.map(i=>board[i]?0:FULL&~memberships[i].reduce((m,u)=>m|used[u],0))};
 }
-function next(state) {
+function next(state,maxAdvancedRank=6) {
  const {board:a,cm:m}=state;
  if(!validBoard(a)||indices.some(i=>!a[i]&&!m[i]))return null;
  // Every returned step is a deduction from current legal candidates, not an answer reveal.
@@ -143,6 +145,100 @@ function next(state) {
     return eliminateStep('xy-wing',[p,a,b],chg,['XY-Wing: regardless of the pivot choice, one wing must take '+v+'. Remove it from cells seeing both wings.','XY-Wing: el pivote obliga a que una de las alas tome '+v+'. Elimínalo de las celdas comunes a ambas alas.']);
    });if(st)return st;
  }
+ if(maxAdvancedRank<4)return null;
+ // XYZ-wing: the pivot carries exactly three candidates; both wings are
+ // bivalue peers with a shared candidate. A cell seeing all three can lose it.
+ for(const p of indices.filter(i=>countBits(m[i])===3)){
+   const wings=two.filter(i=>peerSet[p].has(i)&&(m[i]&m[p])===m[i]);
+   const st=combos(wings,2,([x,y])=>{
+     const common=m[x]&m[y];
+     if((m[x]|m[y])!==m[p]||countBits(common)!==1)return null;
+     const v=digits(common)[0],chg=peers[p].filter(i=>i!==x&&i!==y&&peerSet[x].has(i)&&peerSet[y].has(i)&&(m[i]&common)).map(index=>({index,values:[v]}));
+     const st=eliminateStep('xyz-wing',[p,x,y],chg,['XYZ-Wing: if the pivot is not '+v+', one wing must be '+v+'. A cell seeing the pivot and both wings cannot take '+v+'.','XYZ-Wing: si el pivote no es '+v+', una de las alas debe ser '+v+'. Una casilla que ve las tres no puede tener '+v+'.']);
+     if(st)st.proof={digit:v,pivot:p,wings:[x,y]};return st;
+   });if(st)return st;
+ }
+ const colored=colorDeduction(m);if(colored)return colored;
+ if(maxAdvancedRank<5)return null;
+ const shortChain=chainDeduction(m,two,4,6,'xy-chain');if(shortChain)return shortChain;
+ return maxAdvancedRank>=6?chainDeduction(m,two,7,10,'long-xy-chain'):null;
+}
+// Exactly two candidates in a unit for a given digit are conjugate.
+function colorDeduction(m){
+ for(let v=1;v<=9;v++){
+   const d=bit(v),graph=new Map();
+   const link=(a,b)=>{if(!graph.has(a))graph.set(a,new Set());graph.get(a).add(b)};
+   for(const u of units){const spots=u.filter(i=>m[i]&d);if(spots.length===2){link(spots[0],spots[1]);link(spots[1],spots[0])}}
+   const visited=new Set();
+   for(const seed of [...graph.keys()].sort((a,b)=>a-b)){
+     if(visited.has(seed))continue;
+     const colors=new Map([[seed,0]]),queue=[seed];let odd=false;
+     for(let i=0;i<queue.length;i++){
+       const a=queue[i];visited.add(a);
+       for(const b of graph.get(a)){
+         if(colors.has(b)){if(colors.get(b)===colors.get(a))odd=true;continue}
+         colors.set(b,1-colors.get(a));queue.push(b);
+       }
+     }
+     if(odd)continue;
+     const groups=[queue.filter(i=>colors.get(i)===0),queue.filter(i=>colors.get(i)===1)];
+     // Both same-color cells cannot be true if they share a unit.
+     const conflicts=groups.map(group=>group.some((a,i)=>group.slice(i+1).some(b=>peerSet[a].has(b))));
+     if(conflicts.every(Boolean))continue;
+     for(let color=0;color<2;color++){
+       if(!conflicts[color])continue;const group=groups[color];
+       const st=eliminateStep('color-wrap',queue,group.map(index=>({index,values:[v]})),
+        ['Conjugate links alternate two colors for '+v+'. Two same-color candidates see one another, so that entire color must be false.','Los enlaces conjugados alternan dos colores para '+v+'. Dos candidatos del mismo color se ven; todo ese color debe ser falso.']);
+       if(st){st.proof={digit:v,colors:groups};return st}
+     }
+     const chg=indices.filter(i=>!colors.has(i)&&(m[i]&d)&&groups.every(g=>g.some(j=>peerSet[i].has(j)))).map(index=>({index,values:[v]}));
+     const st=eliminateStep('color-trap',queue,chg,
+       ['Exactly one color of the linked '+v+' candidates is true. Any outside cell seeing both colors cannot contain '+v+'.','Exactamente un color de los candidatos enlazados '+v+' es verdadero. Una casilla externa que ve ambos no puede contener '+v+'.']);
+     if(st){st.proof={digit:v,colors:groups};return st}
+   }
+ }
+ return null;
+}
+// A chain alternates strong bivalue links inside cells and weak shared-digit
+// links across peers. If its starting endpoint is false, its final endpoint
+// is true. Endpoints with the same digit eliminate it from mutual peers.
+function chainDeduction(m,two,minCells,maxCells,technique){
+ let budget=50000;
+ const links=two.map(i=>two.filter(j=>j!==i&&peerSet[i].has(j)));
+ for(let j=0;j<two.length;j++){
+   const start=two[j];
+   for(const v of digits(m[start])){
+     const goal=bit(v),initialOut=m[start]&~goal,queue=[{path:[start],out:initialOut}];
+     const seen=new Set([start+':'+initialOut]);
+     for(let q=0;q<queue.length&&budget>0;q++){
+       const {path,out}=queue[q];const last=path[path.length-1];
+       if(path.length>=minCells&&out===goal){
+         const chg=peers[start].filter(i=>!path.includes(i)&&peerSet[last].has(i)&&(m[i]&goal)).map(index=>({index,values:[v]}));
+         const st=eliminateStep(technique,path,chg,
+           ['If '+v+' is false at step 1, the alternating links force '+v+' to be true at step '+path.length+'. Cells seeing both endpoints cannot take '+v+'. Follow the numbered markers and open the proof for each link.',
+            'Si '+v+' es falso en el paso 1, los enlaces alternantes obligan a que '+v+' sea verdadero en el paso '+path.length+'. Las casillas que ven ambos extremos no pueden tener '+v+'. Sigue las marcas numeradas y abre la prueba de cada enlace.']);
+         if(st){
+           let incoming=goal;const links=path.map(i=>{
+             const outgoing=m[i]&~incoming; const record={cell:i,assumptionFalse:digits(incoming)[0],forcedTrue:digits(outgoing)[0]};
+             incoming=outgoing;return record;
+           });
+           st.proof={digit:v,path,links};return st;
+         }
+       }
+       if(path.length>=maxCells)continue;
+       for(const n of links[two.indexOf(last)]){
+         budget--;if(budget<=0)break;
+         if(path.includes(n)||!(m[n]&out))continue;
+         const nextBit=m[n]&~out;
+         if(countBits(nextBit)!==1)continue;
+         const key=n+':'+nextBit;
+         if(seen.has(key))continue;
+         seen.add(key);queue.push({path:[...path,n],out:nextBit});
+       }
+     }
+     if(budget<=0)return null;
+   }
+ }
  return null;
 }
 function applyStep(state,s){
@@ -154,9 +250,10 @@ function applyStep(state,s){
  }
  return !indices.some(i=>!state.board[i]&&!state.cm[i])&&validBoard(state.board);
 }
-function analyze(board,includeSteps=false){
+function analyze(board,includeSteps=false,maxAdvancedRank=6){
+ if(!Number.isInteger(maxAdvancedRank)||maxAdvancedRank<3||maxAdvancedRank>6)throw new RangeError("advanced rating limit");
  const state=initial(board),techniques={},steps=[];let maxRank=0,maxTechnique='naked-single',valid=!!state,stepCount=0,placements=0,eliminated=0;
- if(state){for(let n=0;n<729&&!isComplete(state.board);n++){const s=next(state);if(!s)break;
+ if(state){for(let n=0;n<729&&!isComplete(state.board);n++){const s=next(state,maxAdvancedRank);if(!s)break;
    ++stepCount;techniques[s.technique]=(techniques[s.technique]||0)+1;
    if(rank[s.technique]>maxRank){maxRank=rank[s.technique];maxTechnique=s.technique;}
    if(s.kind==='place')placements++;else eliminated+=s.eliminations.reduce((n,e)=>n+e.values.length,0);
@@ -193,7 +290,7 @@ function attempt(level,rng){
    // when the requested strategy is observed, never substitute a blank target.
    const start=level==='beginner'?TARGET[level]:level==='easy'?39:level==='medium'?44:48;
    if(removed>=start){
-    const analysis=analyze(puzzle);
+    const analysis=analyze(puzzle,false,3);
     if(analysis.solved&&analysis.difficulty===level){
       best={puzzle:puzzle.slice(),solution:solution.slice(),analysis};
       if(removed>=TARGET[level])return best;
@@ -203,10 +300,37 @@ function attempt(level,rng){
  }
  return best;
 }
+function generateAdvanced(level,normalized,rng){
+ const bank=typeof module==='object'&&module.exports?require('./advanced-bank.js'):globalThis.AdvancedBank;
+ const family=bank?.[level];
+ if(!Array.isArray(family)||family.length<64)throw new Error('Verified advanced corpus unavailable');
+ const baseIndex=Math.floor(rng()*family.length);
+ function transform(entry){
+   const groups=()=>shuffle([0,1,2],rng).flatMap(g=>shuffle([0,1,2],rng).map(i=>g*3+i));
+   const rr=groups(),cc=groups(),dd=[0,...shuffle([1,2,3,4,5,6,7,8,9],rng)],flip=rng()<.5;
+   const reorder=arr=>indices.map(i=>dd[arr[flip?cc[cOf(i)]*9+rr[rOf(i)]:rr[rOf(i)]*9+cc[cOf(i)]]]);
+   return {puzzle:reorder([...entry[1]].map(Number)),solution:reorder([...entry[2]].map(Number))};
+ }
+ // Keep the runtime bounded; every layout is re-rated, not assumed equivalent
+ // in strategy order. Exact uniqueness is reverified before UI exposure.
+ let candidate=null;
+ for(let t=0;t<12;t++){
+   const trial=transform(family[(baseIndex+t)%family.length]);const a=analyze(trial.puzzle);
+   if(a.solved&&a.difficulty===level){candidate={...trial,analysis:a};break}
+ }
+ if(!candidate){
+   const entry=family[baseIndex],puzzle=[...entry[1]].map(Number),solution=[...entry[2]].map(Number),analysis=analyze(puzzle);
+   candidate={puzzle,solution,analysis};
+ }
+ const {puzzle,solution,analysis}=candidate, proof=countSolutions(puzzle,2,300000);
+ if(proof.aborted||proof.count!==1||!analysis.solved||analysis.difficulty!==level||proof.solution.join('')!==solution.join(''))throw new Error('Advanced puzzle verification failed');
+ return {puzzle,solution,difficulty:level,seed:normalized,analysis};
+}
 function generate(level='easy',seed=0){
  if(!levels.includes(level))throw new RangeError('Unsupported Classic difficulty: '+level);
  const normalized=typeof seed==='number'&&Number.isFinite(seed)?seed>>>0:hash(seed);
  const rng=seeded(normalized);
+ if(levels.indexOf(level)>=4)return generateAdvanced(level,normalized,rng);
  let chosen=null;
  for(let a=0;a<6&&!chosen;a++)chosen=attempt(level,rng);
  // Deterministic fallback seed families are independently found and source
@@ -226,7 +350,7 @@ function generate(level='easy',seed=0){
        const rr=groups(),cc=groups(),dd=[0,...shuffle([1,2,3,4,5,6,7,8,9],rng)];
        const flip=rng()<.5;
        const transform=arr=>indices.map(i=>dd[arr[flip?cc[cOf(i)]*9+rr[rOf(i)]:rr[rOf(i)]*9+cc[cOf(i)]]]);
-       const puzzle=transform(base.puzzle),solution=transform(base.solution),analysis=analyze(puzzle);
+       const puzzle=transform(base.puzzle),solution=transform(base.solution),analysis=analyze(puzzle,false,3);
        if(analysis.solved&&analysis.difficulty===level)chosen={puzzle,solution,analysis};
      }
      if(!chosen)chosen=base;

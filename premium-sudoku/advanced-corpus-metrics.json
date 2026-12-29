@@ -1,0 +1,33 @@
+{
+  "sourceSeeds": 18200,
+  "totalCandidateRecords": 4454,
+  "ratings": {
+    "expert": {
+      "discovered": 1704,
+      "selected": 128,
+      "distinctInvariantPatterns": 128,
+      "seedRange": [
+        6,
+        1190
+      ]
+    },
+    "master": {
+      "discovered": 2464,
+      "selected": 128,
+      "distinctInvariantPatterns": 128,
+      "seedRange": [
+        15,
+        1008
+      ]
+    },
+    "grandmaster": {
+      "discovered": 286,
+      "selected": 128,
+      "distinctInvariantPatterns": 128,
+      "seedRange": [
+        60,
+        8163
+      ]
+    }
+  }
+}

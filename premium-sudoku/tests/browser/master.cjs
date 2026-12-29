@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.locator('#new-home').tap();check('dialog accessible name',await page.getByRole('dialog',{name:'Choose your challenge'}).isVisible());await page.getByRole('button',{name:'Beginner',exact:true}).tap();
  await page.waitForSelector('#game-view:not([hidden])');await page.waitForFunction(()=>JSON.parse(localStorage.getItem('royal-study-v1')).profiles.p1.game);
  check('81 real playable grid cells',await page.locator('.cell').count()===81);check('nine accessible rows',await page.getByRole('grid',{name:'Sudoku grid'}).getByRole('row').count()===9);
- check('all supported levels strategy-rated',await page.evaluate(()=>Engine.levels.length===4));
+ check('all supported levels strategy-rated',await page.evaluate(()=>Engine.levels.length===7));
  const game=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('royal-study-v1')).profiles.p1.game);
  let g=await game(),idx=g.puzzle.indexOf(0),given=g.puzzle.findIndex(n=>n>0);
  await ss('02-board-portrait');
