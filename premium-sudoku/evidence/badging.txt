@@ -1,4 +1,4 @@
-package: name='com.slavs109.premiumsudoku' versionCode='4' versionName='0.2.0-master' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='com.slavs109.premiumsudoku' versionCode='5' versionName='0.3.0-master' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 sdkVersion:'24'
 targetSdkVersion:'35'
 application-label:'Sudoku Royal Study'
