@@ -1,19 +1,33 @@
 {
   "assertions": [
     "Engine and state available",
+    "dialog accessible name",
     "81 real playable grid cells",
+    "nine accessible rows",
     "all supported levels strategy-rated",
     "given immutable",
     "manual pencil note",
     "undo pencil note",
     "redo pencil note",
     "logical hint shown",
+    "hint uses words not encoded coordinates",
     "deduction applied",
     "pause visible",
     "Spanish visible",
     "Spanish control label",
+    "Spanish grid ARIA",
+    "Spanish cell coordinates",
     "landscape board visible horizontally",
     "landscape keypad visible horizontally",
+    "landscape board and keypad within visible height",
+    "landscape cell size 32px or above",
+    "44px touch targets",
+    "region rule persists on selected cells",
+    "no horizontal clipping 320x568",
+    "no horizontal clipping 360x640",
+    "no horizontal clipping 667x375",
+    "no horizontal clipping 1024x768",
+    "larger text grows grid digits",
     "automatic resume retains values",
     "automatic resume retains notes",
     "win screen actual",
@@ -24,19 +38,81 @@
   "errors": [],
   "bounds": {
     "board": [
-      121,
-      167.296875,
+      26,
+      61,
       337,
-      383.296875
+      372
     ],
     "numbers": [
-      473.75,
-      158.3125,
+      370.3125,
+      271.5625,
       826,
-      325.3125
+      317.5625
     ],
     "vw": 844,
     "vh": 390,
-    "scroll": 451
-  }
+    "scroll": 431,
+    "cell": 33.21875,
+    "autoNotes": 44,
+    "pause": 44,
+    "hint": 44
+  },
+  "viewportChecks": [
+    {
+      "vw": 320,
+      "vh": 568,
+      "b": [
+        20,
+        300
+      ],
+      "n": [
+        10,
+        310
+      ],
+      "cell": 29.765625,
+      "scrollX": 320
+    },
+    {
+      "vw": 360,
+      "vh": 640,
+      "b": [
+        20,
+        340
+      ],
+      "n": [
+        10,
+        350
+      ],
+      "cell": 34.21875,
+      "scrollX": 360
+    },
+    {
+      "vw": 667,
+      "vh": 375,
+      "b": [
+        26,
+        322
+      ],
+      "n": [
+        350,
+        649
+      ],
+      "cell": 31.546875,
+      "scrollX": 667
+    },
+    {
+      "vw": 1024,
+      "vh": 768,
+      "b": [
+        26,
+        501.515625
+      ],
+      "n": [
+        540.234375,
+        1006
+      ],
+      "cell": 51.5,
+      "scrollX": 1024
+    }
+  ]
 }

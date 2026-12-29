@@ -45,3 +45,42 @@ dialog::backdrop{background:#110b08c9;backdrop-filter:blur(1.5px)}dialog[open]{a
 @media(orientation:landscape) and (min-width:650px){.shell{min-height:100dvh;padding-inline:18px}.topbar{min-height:48px}.game-screen{width:min(100%,1000px);grid-template-columns:minmax(270px,min(50vw,480px)) minmax(250px,1fr);gap:clamp(16px,4vw,48px);margin-top:7px;align-items:center}.play{--board-size:min(100%,calc(100dvh - 156px));display:grid;justify-items:center}.play-head,.stats-strip,.progress-row{width:var(--board-size)}.play-head{padding:0 0 5px}.play-head h2{font-size:22px}.stats-strip{margin-bottom:5px;padding:4px 0}.stats-strip strong{font-size:14px}.stats-strip span{font-size:9px}.play-head .eyebrow{font-size:9px}.play-head .secondary{min-height:36px;font-size:12px}.book-board{padding:8px 8px 3px}.board-inscription{font-size:7px;margin-top:2px}.cell{font-size:clamp(14px,calc((100dvh - 160px)/16),30px)}.cell-notes{font-size:clamp(7px,calc((100dvh - 160px)/41),12px)}.number-tile{min-height:51px}.numbers{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tool{min-height:49px}.console{max-width:510px;gap:9px}.coach{min-height:70px;margin-top:4px}.number-tile strong{font-size:24px}.home-screen{width:min(100%,820px);grid-template-columns:1.45fr 1fr;gap:28px;padding:15px 0}.hero{padding:15px 20px}.crest{width:74px;height:74px;margin-bottom:12px}.seal{font-size:27px}.seal span:last-child{font-size:12px}.hero h1{font-size:52px}.hero-copy{font-size:13px}.hero-tag{font-size:17px}.home-actions{margin-top:12px;gap:5px}.thin-rule{margin:12px auto}.home-actions button{padding-block:8px;min-height:42px}footer{padding-block:6px}}
 @media(min-height:750px) and (orientation:portrait){.game-screen{margin-top:15px;gap:12px}.console{gap:10px}.stats-strip{padding-block:10px}.coach{padding:12px;min-height:72px}.number-tile{min-height:62px}.tool{min-height:58px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Independent ergonomic review: board sizing is independent of title/stat rows.
+   Grid separators use real borders, never a shadow overwritten by selection. */
+.game-screen{grid-template-columns:minmax(0,1fr)}
+.board-panel{min-width:0;align-self:start}
+.cell.vborder,.cell.vborder.active{border-right:2px solid #765e38}
+.cell.hborder{border-bottom:2px solid #765e38}
+.cell.vborder:not(.active):not(.hint-source):not(.conflict){box-shadow:none}
+.cell.active,.cell.same,.cell.hint-source,.cell.conflict{outline-offset:-3px}
+.number-heading .plain,#apply-hint{min-height:44px;padding:8px}
+.play-head .secondary{min-height:44px;min-width:62px}
+html[data-text=large] .cell{font-size:clamp(22px,7.4vw,34px)}
+html[data-text=large] .cell-notes{font-size:clamp(10px,3vw,15px)}
+html[data-text=large] .number-tile strong{font-size:29px}
+@media(orientation:landscape) and (min-width:650px){
+ .game-screen{grid-template-columns:minmax(0,min(48vw,calc(100dvh - 63px))) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"board heading" "board stats" "board controls";align-items:start;align-content:start;gap:5px clamp(12px,3vw,32px);margin-top:5px}
+ .board-panel{grid-area:board;--board-size:100%;align-self:start}
+ .board-panel .book-board{width:100%;padding:7px 7px 2px}
+ .board-panel .progress-row{width:100%;margin:3px 0 0}
+ .play-head{grid-area:heading;width:100%;padding:0;min-height:44px}
+ .stats-strip{grid-area:stats;width:100%;margin-bottom:0;padding:4px 0;min-height:36px}
+ .console{grid-area:controls;width:100%;max-width:none;gap:4px;padding-bottom:0}
+ .tool{min-height:44px}
+ .number-heading{min-height:44px}
+ .numbers{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .number-tile{min-height:46px}
+ .coach{min-height:56px;margin-top:3px;padding-block:6px}
+ .cell{font-size:clamp(17px,calc((100dvh - 72px)/13),30px)}
+ .cell-notes{font-size:clamp(8px,calc((100dvh - 72px)/35),13px)}
+ html[data-text=large] .cell{font-size:clamp(19px,calc((100dvh - 72px)/11),33px)}
+ html[data-text=large] .cell-notes{font-size:clamp(9px,calc((100dvh - 72px)/28),15px)}
+}
+@media(orientation:landscape) and (min-width:820px){
+ .numbers{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+ .number-tile strong{font-size:23px}
+}
+@media(max-width:380px) and (orientation:portrait){.number-heading .plain{min-height:44px}.game-screen{gap:6px}.stats-strip{margin-bottom:0}}
+
+.board-row{display:contents}

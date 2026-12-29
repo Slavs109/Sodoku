@@ -37,13 +37,12 @@
 <aside class="home-ledger"><p class="eyebrow" data-i="career">YOUR STUDY RECORD</p><div class="ledger-grid"><div><strong id="home-completed">0</strong><span data-i="completed">Solved</span></div><div><strong id="home-best">—</strong><span data-i="best">Best time</span></div></div><p data-i="offline">Private · Offline · No ads</p></aside>
 </main>
 <main id="game-view" class="game-screen" hidden>
-<section class="play">
 <div class="play-head"><div><p class="eyebrow"><span data-i="classic">CLASSIC SUDOKU</span><span class="divider-dot"></span><span id="difficulty-label">Beginner</span></p><h2 data-i="puzzleTitle">The Royal Grid</h2></div><button id="pause" class="icon-text secondary" aria-label="Pause"><svg><use href="#i-pause"/></svg><span data-i="pause">Pause</span></button></div>
 <div class="stats-strip"><div><span data-i="time">TIME</span><strong id="timer">00:00</strong></div><div><span data-i="mistakes">MISTAKES</span><strong id="mistake-count">0</strong></div><div><span data-i="filled">FILLED</span><strong id="filled-count">0/81</strong></div></div>
-<div class="book-board"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div id="board" class="board" role="grid" aria-label="Sudoku grid"></div><div class="board-inscription"><span>✦</span><span data-i="boardRule">EVERY ROW · COLUMN · BOX</span><span>✦</span></div></div>
+<section class="board-panel" id="board-panel"><div class="book-board"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div id="board" class="board" role="grid" aria-label="Sudoku grid" aria-rowcount="9" aria-colcount="9"></div><div class="board-inscription"><span>✦</span><span data-i="boardRule">EVERY ROW · COLUMN · BOX</span><span>✦</span></div></div>
 <div class="progress-row"><div class="progress-track"><i id="progress"></i></div><span id="progress-label">0%</span></div>
 </section>
-<section class="console" aria-label="Puzzle controls">
+<section class="console" id="puzzle-controls" aria-label="Puzzle controls">
 <div class="tool-bar">
 <button id="undo" class="tool"><svg><use href="#i-undo"/></svg><span data-i="undo">Undo</span></button>
 <button id="redo" class="tool"><svg><use href="#i-redo"/></svg><span data-i="redo">Redo</span></button>
@@ -58,5 +57,5 @@
 </main>
 <footer><span data-i="footer">A QUIET STUDY · CLASSIC SUDOKU</span><span class="diamond"></span></footer>
 </div>
-<dialog id="modal"><div class="modal-frame"><button type="button" id="modal-close" class="close icon-only" aria-label="Close">×</button><div id="modal-content"></div></div></dialog><div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="modal" aria-labelledby="modal-title"><div class="modal-frame"><button type="button" id="modal-close" class="close icon-only" aria-label="Close">×</button><div id="modal-content"></div></div></dialog><div id="toast" role="status" aria-live="polite" hidden></div>
 </body></html>
